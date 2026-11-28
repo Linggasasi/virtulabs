@@ -51,11 +51,11 @@
             <section class="vl-scene-card">
                 <div class="vl-scene-toolbar"><div><span class="vl-scene-live-dot"></span><strong>WORKBENCH · {{ strtoupper($lab['slug']) }}</strong></div><div class="vl-scene-tools"><button type="button" data-camera="reset" title="Reset kamera"><i class="vl-icon vl-icon-focus"></i></button><button type="button" data-camera="zoom-in" title="Perbesar"><i class="vl-icon vl-icon-plus"></i></button><button type="button" data-camera="zoom-out" title="Perkecil"><i class="vl-icon vl-icon-minus"></i></button></div></div>
                 <div class="vl-scene-viewport" id="vlSceneViewport" data-lab="{{ $lab['slug'] }}">
-                    <div class="vl-scene-loading" id="vlSceneLoading"><span class="vl-loader"></span><strong>Menyiapkan ruang praktik</strong><small>Memuat objek dan peralatan laboratorium…</small></div>
-                    <div class="vl-scene-hint"><i class="vl-icon vl-icon-mouse"></i> Drag untuk memutar · Scroll untuk zoom · Klik objek untuk memilih</div>
-                    <div class="vl-scene-label" id="vlSceneLabel">{{ strtoupper($lab['subject']) }} · VIRTUAL WORKBENCH</div>
+                    <div class="vl-scene-loading" id="vlSceneLoading"><span class="vl-loader"></span><strong>Menyiapkan ruang praktik</strong><small>Memuat peralatan laboratorium semi-3D…</small></div>
+                    <div class="vl-scene-hint"><i class="vl-icon vl-icon-mouse"></i> Semi-3D Interaktif · Klik alat atau bahan untuk berinteraksi</div>
+                    <div class="vl-scene-label" id="vlSceneLabel">{{ strtoupper($lab['subject']) }} · SEMI-3D WORKBENCH</div>
                 </div>
-                <div class="vl-scene-caption"><span><i class="vl-icon vl-icon-info"></i> Model visual 3D interaktif untuk pembelajaran</span><span id="vlSelectedObject">Belum ada objek dipilih</span></div>
+                <div class="vl-scene-caption"><span><i class="vl-icon vl-icon-info"></i> Simulasi laboratorium realistis interaktif</span><span id="vlSelectedObject">Belum ada objek dipilih</span></div>
             </section>
 
             <aside class="vl-control-card">
@@ -65,7 +65,7 @@
                     <div class="vl-control-group"><label for="physicsSpeed">Kecepatan awal <output id="physicsSpeedValue">18 m/s</output></label><input type="range" min="5" max="30" step="1" value="18" id="physicsSpeed" data-param="speed"><div class="vl-range-labels"><span>5 m/s</span><span>30 m/s</span></div></div>
                     <div class="vl-control-group"><label for="physicsAngle">Sudut elevasi <output id="physicsAngleValue">45°</output></label><input type="range" min="10" max="80" step="1" value="45" id="physicsAngle" data-param="angle"><div class="vl-range-labels"><span>10°</span><span>80°</span></div></div>
                     <div class="vl-control-group"><label for="physicsGravity">Gravitasi</label><select id="physicsGravity" data-param="gravity"><option value="9.81">Bumi · 9,81 m/s²</option><option value="1.62">Bulan · 1,62 m/s²</option><option value="3.71">Mars · 3,71 m/s²</option></select></div>
-                    <div class="vl-equipment-tip"><i class="vl-icon vl-icon-hand"></i><p><strong>Interaksi alat</strong>Geser kenop sudut di peluncur 3D atau atur menggunakan panel ini.</p></div>
+                    <div class="vl-equipment-tip"><i class="vl-icon vl-icon-hand"></i><p><strong>Interaksi alat</strong>Klik peluncur untuk memilih, lalu atur kecepatan dan sudut melalui panel ini.</p></div>
                     <button class="vl-button vl-button-primary vl-full" id="runPhysics"><i class="vl-icon vl-icon-play"></i> Jalankan peluncuran</button>
                     <button class="vl-button vl-button-soft vl-full" id="resetExperiment">Reset percobaan</button>
                 @elseif($lab['slug'] === 'chemistry')
@@ -79,11 +79,14 @@
                     <div class="vl-control-group"><label for="resistorOne">Resistor R1 <output id="resistorOneValue">100 Ω</output></label><input type="range" min="10" max="1000" step="10" value="100" id="resistorOne" data-param="r1"></div>
                     <div class="vl-control-group"><label for="resistorTwo">Resistor R2 <output id="resistorTwoValue">220 Ω</output></label><input type="range" min="10" max="1000" step="10" value="220" id="resistorTwo" data-param="r2"></div>
                     <div class="vl-control-group"><label for="circuitType">Konfigurasi rangkaian</label><div class="vl-segmented"><button type="button" class="is-active" data-circuit="series">Seri</button><button type="button" data-circuit="parallel">Paralel</button></div></div>
-                    <div class="vl-equipment-tip"><i class="vl-icon vl-icon-hand"></i><p><strong>Interaksi alat</strong>Klik resistor pada papan untuk memilih. Gunakan panel untuk mengubah nilainya.</p></div>
+                    <div class="vl-equipment-tip"><i class="vl-icon vl-icon-hand"></i><p><strong>Interaksi alat</strong>Klik resistor pada papan untuk memilih dan fokus ke slider nilainya.</p></div>
                     <button class="vl-button vl-button-primary vl-full" id="runCircuit"><i class="vl-icon vl-icon-power"></i> Tutup sakelar</button>
                     <button class="vl-button vl-button-soft vl-full" id="resetExperiment">Reset rangkaian</button>
                 @endif
                 <div class="vl-control-foot"><i class="vl-icon vl-icon-shield"></i> Simulasi edukatif · Bukan pengganti praktikum fisik</div>
+                <a href="{{ route('mentor-call.index', ['topic' => $lab['subject'].' · '.$lab['name']]) }}" class="vl-button vl-button-outline vl-full">
+                    <i class="vl-icon vl-icon-signal"></i> Kesulitan? Video Call Mentor
+                </a>
             </aside>
         </div>
 

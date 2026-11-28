@@ -1,7 +1,11 @@
 import * as THREE from 'three';
+import { initializeAiTutor } from './ai-tutor';
 import { initializeJakartaClocks } from './jakarta-clock';
+import { initializeMentorCall } from './mentor-call';
 
 initializeJakartaClocks();
+initializeMentorCall();
+initializeAiTutor();
 
 (() => {
     const toast = (message) => {
@@ -18,6 +22,9 @@ initializeJakartaClocks();
     mobileMenu?.addEventListener('click', () => sidebar?.classList.toggle('is-open'));
     document.addEventListener('click', (event) => {
         if (window.innerWidth <= 900 && sidebar?.classList.contains('is-open') && !sidebar.contains(event.target) && !mobileMenu?.contains(event.target)) sidebar.classList.remove('is-open');
+    });
+    document.querySelector('.vl-help-button')?.addEventListener('click', () => {
+        toast('Pilih laboratorium, atur parameter eksperimen di panel kanan, lalu amati hasilnya.');
     });
 
     const labRoot = document.getElementById('virtulabLab');
@@ -99,6 +106,22 @@ initializeJakartaClocks();
             ], 'Simulasi selesai');
             toast('Peluncuran berhasil dijalankan. Amati lintasan 3D.');
         });
+        document.getElementById('resetExperiment')?.addEventListener('click', () => {
+            const speedInput = document.getElementById('physicsSpeed');
+            const angleInput = document.getElementById('physicsAngle');
+            const gravitySelect = document.getElementById('physicsGravity');
+            if (speedInput) { speedInput.value = '18'; speedInput.dispatchEvent(new Event('input', { bubbles: true })); }
+            if (angleInput) { angleInput.value = '45'; angleInput.dispatchEvent(new Event('input', { bubbles: true })); }
+            if (gravitySelect) { gravitySelect.value = '9.81'; gravitySelect.dispatchEvent(new Event('input', { bubbles: true })); }
+            scene?.resetPhysics?.();
+            updateScene();
+            setResults([
+                { label: 'STATUS', value: 'Siap', note: 'Parameter dikembalikan ke nilai awal.' },
+                { label: 'DATA', value: '—', note: 'Hasil akan muncul di sini.' },
+                { label: 'CATATAN', value: '0', note: 'Eksperimen direset.' },
+            ], 'Percobaan direset');
+            toast('Parameter peluncuran dikembalikan ke awal.');
+        });
         updateScene();
     }
 
@@ -136,7 +159,15 @@ initializeJakartaClocks();
         document.querySelectorAll('[data-circuit]').forEach((button) => button.addEventListener('click', () => {
             circuitType = button.dataset.circuit;
             document.querySelectorAll('[data-circuit]').forEach((item) => item.classList.toggle('is-active', item === button));
-            isOn = false; scene?.setCircuit?.({ on: false, type: circuitType });
+            isOn = false;
+            const runBtn = document.getElementById('runCircuit');
+            if (runBtn) runBtn.innerHTML = '<i class="vl-icon vl-icon-power"></i> Tutup sakelar';
+            scene?.setCircuit?.({ on: false, type: circuitType });
+            setResults([
+                { label: 'STATUS', value: 'Terbuka', note: `Konfigurasi ${circuitType === 'series' ? 'seri' : 'paralel'} siap.` },
+                { label: 'ARUS', value: '0 A', note: 'Tutup sakelar untuk mengalirkan arus.' },
+                { label: 'DAYA', value: '0 W', note: 'Sumber belum menyalurkan daya.' },
+            ], 'Konfigurasi diubah');
         }));
         const update = () => scene?.setCircuit?.({ on: isOn, type: circuitType, voltage: read('circuitVoltage'), r1: read('resistorOne'), r2: read('resistorTwo') });
         ['circuitVoltage','resistorOne','resistorTwo'].forEach((id) => document.getElementById(id)?.addEventListener('input', update));
@@ -182,193 +213,600 @@ function createLabScene(container, type, callbacks) {
     const width = Math.max(container.clientWidth, 320);
     const height = Math.max(container.clientHeight, 300);
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#dce9e3');
-    scene.fog = new THREE.Fog('#dce9e3', 13, 25);
-    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-    camera.position.set(6.5, 5.0, 8.5);
+    scene.background = new THREE.Color('#dde8e3');
+    scene.fog = new THREE.Fog('#dde8e3', 14, 26);
+
+    const camera = new THREE.PerspectiveCamera(28, width / height, 0.1, 100);
+    const baseTarget = new THREE.Vector3(0, 1.55, 0);
+    let zoomDistance = 10.2;
+    let parallaxX = 0;
+    let parallaxY = 0;
+    let targetParallaxX = 0;
+    let targetParallaxY = 0;
+
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    renderer.domElement.setAttribute('aria-label', 'Ruang laboratorium 3D interaktif');
+    renderer.toneMappingExposure = 1.08;
+    renderer.domElement.setAttribute('aria-label', 'Ruang laboratorium interaktif realistis');
     container.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xf3fff8, 0x71847a, 2.1));
-    const keyLight = new THREE.DirectionalLight(0xfff4df, 3.1);
-    keyLight.position.set(-4, 8, 5); keyLight.castShadow = true; keyLight.shadow.mapSize.set(1024, 1024); scene.add(keyLight);
-    const fillLight = new THREE.PointLight(0x9acfc1, 45, 18); fillLight.position.set(5, 4, -3); scene.add(fillLight);
+    // Procedural studio environment map so glass, chrome, and brass reflect realistically
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color('#cfdcd6');
+    const softbox1 = new THREE.Mesh(new THREE.PlaneGeometry(10, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+    softbox1.position.set(-4, 6, 4);
+    softbox1.lookAt(0, 0, 0);
+    envScene.add(softbox1);
+    const softbox2 = new THREE.Mesh(new THREE.PlaneGeometry(8, 5), new THREE.MeshBasicMaterial({ color: 0xdff5ee, side: THREE.DoubleSide }));
+    softbox2.position.set(5, 4, -3);
+    softbox2.lookAt(0, 0, 0);
+    envScene.add(softbox2);
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    pmrem.dispose();
 
-    const mat = (color, roughness = .65, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
-    const floorMat = mat('#d6e1d9'); const wallMat = mat('#e9eee8'); const woodMat = mat('#9b8066'); const woodTop = mat('#c6ad91'); const darkMetal = mat('#526b69', .35, .65); const steel = mat('#aabbb6', .25, .8); const glass = new THREE.MeshPhysicalMaterial({ color: '#d8ece7', transparent: true, opacity: .22, roughness: .08, metalness: .05, transmission: .45, thickness: .2 });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.y = -.03; floor.receiveShadow = true; scene.add(floor);
-    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(16, 7), wallMat); backWall.position.set(0, 3.4, -4.8); backWall.receiveShadow = true; scene.add(backWall);
-    const sideWall = new THREE.Mesh(new THREE.PlaneGeometry(10, 7), mat('#e1eae4')); sideWall.rotation.y = Math.PI / 2; sideWall.position.set(-7.8, 3.4, 0); scene.add(sideWall);
-    const windowFrame = new THREE.Group();
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(2.55, 1.7, .12), mat('#b7c9c0')); frame.position.set(-3.9, 3.4, -4.66); windowFrame.add(frame);
-    const windowGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.32, 1.48), new THREE.MeshBasicMaterial({ color: '#c2ded9' })); windowGlass.position.set(-3.9, 3.4, -4.58); windowFrame.add(windowGlass);
-    const mullionV = new THREE.Mesh(new THREE.BoxGeometry(.045, 1.5, .05), mat('#f5f6ef')); mullionV.position.set(-3.9, 3.4, -4.53); windowFrame.add(mullionV);
-    const mullionH = new THREE.Mesh(new THREE.BoxGeometry(2.3, .045, .05), mat('#f5f6ef')); mullionH.position.set(-3.9, 3.4, -4.53); windowFrame.add(mullionH); scene.add(windowFrame);
-    addBox(scene, [0, 1.15, 0], [6.6, .22, 3.1], woodTop, true);
-    for (const x of [-2.9, 2.9]) for (const z of [-1.25, 1.25]) addBox(scene, [x, .55, z], [.17, 1.1, .17], woodMat, true);
-    addBox(scene, [0, .94, 0], [6.25, .08, 2.85], woodMat, false);
-    addBox(scene, [-2.4, 1.28, -1.23], [1.25, .035, .13], darkMetal, false);
-    addBox(scene, [2.35, 1.28, -1.23], [1.35, .035, .13], darkMetal, false);
+    // Lighting: warm window key light, cool sky hemisphere, subtle rim light
+    scene.add(new THREE.HemisphereLight(0xf6fffc, 0x6f8279, 1.55));
+    const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.7);
+    keyLight.position.set(-4.2, 8.2, 5.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 22;
+    keyLight.shadow.camera.left = -4.8;
+    keyLight.shadow.camera.right = 4.8;
+    keyLight.shadow.camera.top = 4.5;
+    keyLight.shadow.camera.bottom = -3.5;
+    keyLight.shadow.bias = -0.0004;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xbbe6da, 0.9);
+    rimLight.position.set(4.5, 4.5, -4);
+    scene.add(rimLight);
+
+    // Procedural CanvasTextures for realistic surfaces
+    const makeTexture = (w, h, drawFn) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        drawFn(canvas.getContext('2d'), w, h);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+    };
+
+    const epoxyTex = makeTexture(512, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#334245';
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 1800; i++) {
+            const x = Math.random() * w;
+            const y = Math.random() * h;
+            ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.04)';
+            ctx.fillRect(x, y, 2, 2);
+        }
+        ctx.strokeStyle = 'rgba(188, 228, 214, 0.08)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 64) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+        }
+    });
+
+    const oakTex = makeTexture(512, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#b99672';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 3) {
+            ctx.fillStyle = `rgba(92, 62, 34, ${0.04 + Math.random() * 0.08})`;
+            ctx.fillRect(0, y, w, 1.5);
+        }
+    });
+
+    const tileTex = makeTexture(512, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#e5eee9';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(140, 168, 158, 0.22)';
+        ctx.lineWidth = 2;
+        for (let x = 0; x <= w; x += 64) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+        }
+        for (let y = 0; y <= h; y += 64) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+        }
+    });
+
+    const beakerScaleTex = makeTexture(512, 256, (ctx, w, h) => {
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.font = 'bold 16px sans-serif';
+        [50, 100, 150, 200].forEach((ml, idx) => {
+            const y = h - 42 - idx * 44;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(210, y);
+            ctx.lineTo(255, y);
+            ctx.stroke();
+            ctx.fillText(`${ml}`, 262, y + 5);
+        });
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText('BOROSILICATE 250 mL', 180, 38);
+    });
+
+    const labelTex = (title, subtitle, accent) =>
+        makeTexture(256, 160, (ctx, w, h) => {
+            ctx.fillStyle = '#f8f6f0';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = accent;
+            ctx.fillRect(0, 0, w, 24);
+            ctx.strokeStyle = '#c5bfb2';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(4, 4, w - 8, h - 8);
+            ctx.fillStyle = '#1b3134';
+            ctx.font = 'bold 26px sans-serif';
+            ctx.fillText(title, 22, 74);
+            ctx.fillStyle = '#556c6d';
+            ctx.font = 'bold 17px sans-serif';
+            ctx.fillText(subtitle, 22, 108);
+        });
+
+    const breadboardTex = makeTexture(512, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#f2efe6';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#d3594a';
+        ctx.fillRect(24, 24, w - 48, 4);
+        ctx.fillStyle = '#3b7399';
+        ctx.fillRect(24, h - 28, w - 48, 4);
+        ctx.fillStyle = '#d9d3c3';
+        ctx.fillRect(20, h / 2 - 6, w - 40, 12);
+        ctx.fillStyle = '#2d3b38';
+        for (let x = 38; x < w - 30; x += 16) {
+            for (const y of [44, 62, 80, 98, 152, 170, 188, 206]) {
+                ctx.fillRect(x, y, 5, 5);
+            }
+        }
+    });
+
+    const mat = (color, roughness = 0.55, metalness = 0.08) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    const epoxyMat = new THREE.MeshStandardMaterial({ map: epoxyTex, roughness: 0.32, metalness: 0.08 });
+    const oakMat = new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.58, metalness: 0.02 });
+    const darkMetal = mat('#324244', 0.34, 0.72);
+    const steel = mat('#c8d4d0', 0.2, 0.88);
+    const brass = mat('#cfa463', 0.26, 0.82);
+    const glass = new THREE.MeshPhysicalMaterial({
+        color: '#e8f7f4',
+        transparent: true,
+        opacity: 0.3,
+        roughness: 0.05,
+        metalness: 0.02,
+        transmission: 0.55,
+        ior: 1.47,
+        thickness: 0.15,
+        envMapIntensity: 1.3,
+    });
+
+    // Real lab bench: chemical-resistant epoxy top + solid oak frame + tiled backsplash
+    const bench = addBox(scene, [0, 1.14, 0], [6.8, 0.18, 2.8], epoxyMat, true);
+    bench.receiveShadow = true;
+    addBox(scene, [0, 0.99, 0], [6.76, 0.12, 2.76], oakMat, true);
+    const backsplash = new THREE.Mesh(new THREE.PlaneGeometry(18, 9), new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.75 }));
+    backsplash.position.set(0, 3.0, -2.5);
+    backsplash.receiveShadow = true;
+    scene.add(backsplash);
 
     const interactive = [];
-    const object = (mesh, name) => { mesh.userData.objectName = name; interactive.push(mesh); scene.add(mesh); return mesh; };
-    const group = (name) => { const g = new THREE.Group(); g.userData.objectName = name; interactive.push(g); scene.add(g); return g; };
-    const addOn = (parent, geometry, material, pos, cast = true) => { const m = new THREE.Mesh(geometry, material); m.position.set(...pos); m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m; };
+    const object = (mesh, name) => {
+        mesh.userData.objectName = name;
+        interactive.push(mesh);
+        scene.add(mesh);
+        return mesh;
+    };
+    const group = (name) => {
+        const g = new THREE.Group();
+        g.userData.objectName = name;
+        interactive.push(g);
+        scene.add(g);
+        return g;
+    };
+    const addOn = (parent, geometry, material, pos, cast = true) => {
+        const m = new THREE.Mesh(geometry, material);
+        m.position.set(...pos);
+        m.castShadow = cast;
+        m.receiveShadow = true;
+        parent.add(m);
+        return m;
+    };
 
-    const state = { projectile: null, trajectory: null, beakerLiquid: null, bubbles: [], reaction: false, switchOn: false, circuitPath: null, resistorMeshes: [], lampMaterial: null, draggable: [], selected: null };
+    const state = {
+        projectile: null,
+        trajectory: null,
+        beakerLiquid: null,
+        sodaPowder: null,
+        bubbles: [],
+        reaction: false,
+        switchOn: false,
+        resistorMeshes: [],
+        lampMaterial: null,
+        lampLight: null,
+        selected: null,
+    };
+
     if (type === 'physics') {
-        const base = group('Meja peluncur'); base.position.set(-1.3, 1.3, 0);
-        addOn(base, new THREE.BoxGeometry(1.45, .16, .8), darkMetal, [0, 0, 0]);
-        const rail = addOn(base, new THREE.CylinderGeometry(.085, .085, 1.65, 24), steel, [0, .25, 0]); rail.rotation.z = -Math.PI / 5;
-        const rail2 = addOn(base, new THREE.CylinderGeometry(.085, .085, 1.65, 24), darkMetal, [0, .25, .19]); rail2.rotation.z = -Math.PI / 5;
+        const base = group('Peluncur proyektil');
+        base.position.set(-1.7, 1.29, 0.1);
+        addOn(base, new THREE.BoxGeometry(1.5, 0.12, 0.85), darkMetal, [0, 0, 0]);
+        for (const [fx, fz] of [[-0.6, -0.32], [0.6, -0.32], [-0.6, 0.32], [0.6, 0.32]]) {
+            addOn(base, new THREE.CylinderGeometry(0.07, 0.08, 0.05, 16), mat('#1e2425', 0.8, 0), [fx, -0.07, fz]);
+        }
+        const rail = addOn(base, new THREE.CylinderGeometry(0.08, 0.08, 1.65, 28), steel, [0, 0.28, -0.08]);
+        rail.rotation.z = -Math.PI / 5;
+        const rail2 = addOn(base, new THREE.CylinderGeometry(0.08, 0.08, 1.65, 28), steel, [0, 0.28, 0.12]);
+        rail2.rotation.z = -Math.PI / 5;
         state.physicsRails = [rail, rail2];
-        const hinge = addOn(base, new THREE.CylinderGeometry(.18, .18, .5, 28), mat('#58736e'), [-.25, .06, .1]); hinge.rotation.x = Math.PI / 2;
-        const knob = addOn(base, new THREE.SphereGeometry(.14, 24, 16), mat('#d0a86e', .3, .35), [.34, .34, .39]); knob.userData.objectName = 'Kenop sudut peluncur';
-        const ball = new THREE.Mesh(new THREE.SphereGeometry(.13, 32, 24), mat('#d8e0df', .18, .8)); ball.position.set(-.95, 1.97, 0); ball.castShadow = true; state.projectile = ball; object(ball, 'Bola proyektil');
-        const target = group('Area pengamatan'); target.position.set(2.3, 1.28, .15);
-        addOn(target, new THREE.CylinderGeometry(.055, .055, .6, 16), darkMetal, [0, .28, 0]);
-        addOn(target, new THREE.CylinderGeometry(.3, .3, .07, 32), mat('#d1a86e'), [0, .62, 0]);
-        addOn(target, new THREE.TorusGeometry(.2, .025, 8, 32), mat('#fff1d6'), [0, .67, 0]);
-        state.trajectory = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#448d7b', transparent: true, opacity: .9 })); scene.add(state.trajectory);
-        state.draggable.push({ mesh: knob, kind: 'physics-knob' });
+        const hinge = addOn(base, new THREE.CylinderGeometry(0.18, 0.18, 0.44, 28), darkMetal, [-0.26, 0.08, 0.02]);
+        hinge.rotation.x = Math.PI / 2;
+        addOn(base, new THREE.TorusGeometry(0.24, 0.025, 12, 32, Math.PI / 2), brass, [-0.26, 0.08, 0.25]);
+        addOn(base, new THREE.SphereGeometry(0.12, 24, 16), brass, [0.34, 0.3, 0.34]);
+
+        const ball = new THREE.Mesh(
+            new THREE.SphereGeometry(0.14, 36, 24),
+            new THREE.MeshStandardMaterial({ color: '#e6eeec', roughness: 0.12, metalness: 0.92, envMapIntensity: 1.4 })
+        );
+        ball.position.set(-1.35, 1.98, 0.1);
+        ball.castShadow = true;
+        state.projectile = ball;
+        object(ball, 'Bola baja');
+
+        const target = group('Target pengamatan');
+        target.position.set(2.15, 1.24, 0.1);
+        addOn(target, new THREE.CylinderGeometry(0.22, 0.26, 0.06, 28), darkMetal, [0, 0.03, 0]);
+        addOn(target, new THREE.CylinderGeometry(0.045, 0.045, 0.56, 20), steel, [0, 0.32, 0]);
+        addOn(target, new THREE.CylinderGeometry(0.36, 0.36, 0.06, 36), mat('#c89a56', 0.4, 0.2), [0, 0.6, 0]);
+        addOn(target, new THREE.TorusGeometry(0.23, 0.022, 10, 36), mat('#fff6e5', 0.3, 0), [0, 0.64, 0]);
+
+        state.trajectory = new THREE.Line(
+            new THREE.BufferGeometry(),
+            new THREE.LineBasicMaterial({ color: '#4ad0ac', transparent: true, opacity: 0.95 })
+        );
+        scene.add(state.trajectory);
     }
 
     if (type === 'chemistry') {
-        const rack = group('Rak bahan kimia'); rack.position.set(-2.05, 1.3, -.55);
-        const bottle = (parent, x, color, name) => {
-            const b = new THREE.Group(); b.position.set(x, .04, 0); parent.add(b);
-            addOn(b, new THREE.CylinderGeometry(.16, .2, .58, 24), new THREE.MeshPhysicalMaterial({ color, transparent: true, opacity: .58, roughness: .15, transmission: .5 }), [0, .3, 0]);
-            addOn(b, new THREE.CylinderGeometry(.07, .07, .14, 20), glass, [0, .66, 0]);
-            addOn(b, new THREE.CylinderGeometry(.085, .085, .09, 20), mat('#e4e7df'), [0, .77, 0]);
-            b.userData.objectName = name; interactive.push(b); state.draggable.push({ mesh: b, kind: name });
+        const rack = group('Rak bahan kimia');
+        rack.position.set(-1.55, 1.24, 0.05);
+        addBox(scene, [-1.55, 1.27, 0.05], [1.55, 0.07, 0.78], oakMat, true);
+
+        const bottle = (parent, x, liquidColor, title, sub, accent) => {
+            const b = new THREE.Group();
+            b.position.set(x, 0.06, 0);
+            parent.add(b);
+            addOn(b, new THREE.CylinderGeometry(0.2, 0.22, 0.68, 28), glass, [0, 0.36, 0]);
+            addOn(b, new THREE.CylinderGeometry(0.18, 0.19, 0.42, 24), new THREE.MeshPhysicalMaterial({ color: liquidColor, transparent: true, opacity: 0.78, roughness: 0.12 }), [0, 0.24, 0], false);
+            const label = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.205, 0.215, 0.3, 28, 1, true, -0.9, 1.8),
+                new THREE.MeshStandardMaterial({ map: labelTex(title, sub, accent), roughness: 0.75 })
+            );
+            label.position.set(0, 0.35, 0);
+            b.add(label);
+            addOn(b, new THREE.CylinderGeometry(0.08, 0.08, 0.16, 20), glass, [0, 0.76, 0]);
+            addOn(b, new THREE.CylinderGeometry(0.095, 0.095, 0.1, 20), mat('#2b3638', 0.45, 0.1), [0, 0.87, 0]);
+            b.userData.objectName = `${title} (${sub})`;
+            interactive.push(b);
             return b;
         };
-        state.vinegarBottle = bottle(rack, -.4, '#b5d9e8', 'Botol cuka');
-        state.sodaBottle = bottle(rack, .45, '#eadfc8', 'Wadah soda kue');
-        const beaker = group('Beaker reaksi'); beaker.position.set(.65, 1.31, -.1);
-        addOn(beaker, new THREE.CylinderGeometry(.43, .34, .9, 48, 1, true), glass, [0, .48, 0], false);
-        addOn(beaker, new THREE.TorusGeometry(.42, .035, 10, 48), steel, [0, .94, 0]);
-        addOn(beaker, new THREE.CylinderGeometry(.34, .34, .055, 40), glass, [0, .05, 0], false);
-        state.beakerLiquid = addOn(beaker, new THREE.CylinderGeometry(.32, .32, .22, 40), new THREE.MeshPhysicalMaterial({ color: '#b9dce5', transparent: true, opacity: .7, roughness: .12, transmission: .65 }), [0, .2, 0], false);
+        state.vinegarBottle = bottle(rack, -0.45, '#a8d9ea', 'CH3COOH', 'Cuka 5%', '#3b82a6');
+        state.sodaBottle = bottle(rack, 0.45, '#efe4cc', 'NaHCO3', 'Soda Kue', '#b98842');
+
+        const beaker = group('Beaker Pyrex 250 mL');
+        beaker.position.set(0.85, 1.24, 0.1);
+        addOn(beaker, new THREE.CylinderGeometry(0.47, 0.4, 0.98, 48, 1, true), glass, [0, 0.51, 0], false);
+        const graduations = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.465, 0.4, 0.82, 48, 1, true),
+            new THREE.MeshBasicMaterial({ map: beakerScaleTex, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+        );
+        graduations.position.set(0, 0.5, 0);
+        beaker.add(graduations);
+        addOn(beaker, new THREE.TorusGeometry(0.465, 0.032, 12, 48), glass, [0, 1.0, 0]);
+        addOn(beaker, new THREE.CylinderGeometry(0.4, 0.4, 0.06, 40), glass, [0, 0.04, 0], false);
+        state.beakerLiquid = addOn(
+            beaker,
+            new THREE.CylinderGeometry(0.38, 0.38, 0.25, 40),
+            new THREE.MeshPhysicalMaterial({ color: '#9ed5e3', transparent: true, opacity: 0.78, roughness: 0.08, transmission: 0.6 }),
+            [0, 0.2, 0],
+            false
+        );
+        state.beakerLiquid.visible = false;
+        state.sodaPowder = addOn(
+            beaker,
+            new THREE.ConeGeometry(0.24, 0.14, 24),
+            mat('#f5f2e8', 0.9, 0),
+            [0, 0.13, 0],
+            false
+        );
+        state.sodaPowder.visible = false;
         state.beaker = beaker;
-        const stir = addOn(beaker, new THREE.CylinderGeometry(.025, .025, .8, 14), steel, [.62, .43, .1]); stir.rotation.z = -.35; stir.userData.objectName = 'Batang pengaduk'; interactive.push(stir);
-        const shelf = addBox(scene, [-2.1, 1.43, -.55], [1.35, .09, .75], woodMat, true); shelf.position.y = 1.34;
+        const stir = addOn(beaker, new THREE.CylinderGeometry(0.022, 0.022, 0.88, 16), glass, [0.58, 0.47, 0.1]);
+        stir.rotation.z = -0.35;
+        stir.userData.objectName = 'Batang pengaduk kaca';
+        interactive.push(stir);
+
         state.bubbles = [];
-        for (let i=0;i<18;i++) { const bubble = new THREE.Mesh(new THREE.SphereGeometry(.025 + Math.random()*.025, 10, 8), new THREE.MeshBasicMaterial({ color: '#f5ffff', transparent: true, opacity: .75 })); bubble.visible = false; bubble.position.set(.65+(Math.random()-.5)*.5, 1.5+Math.random()*.35, -.1+(Math.random()-.5)*.5); scene.add(bubble); state.bubbles.push(bubble); }
+        for (let i = 0; i < 22; i++) {
+            const bubble = new THREE.Mesh(
+                new THREE.SphereGeometry(0.022 + Math.random() * 0.024, 12, 10),
+                new THREE.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.85, roughness: 0.05 })
+            );
+            bubble.visible = false;
+            bubble.position.set(0.85 + (Math.random() - 0.5) * 0.54, 1.48 + Math.random() * 0.35, 0.1 + (Math.random() - 0.5) * 0.48);
+            scene.add(bubble);
+            state.bubbles.push(bubble);
+        }
     }
 
     if (type === 'electrical') {
-        const board = group('Papan rangkaian'); board.position.set(.15, 1.32, -.1);
-        addOn(board, new THREE.BoxGeometry(3.2, .13, 1.75), mat('#6d927b'), [0, 0, 0]);
-        const railMaterial = mat('#d1c7a5', .4, .35);
-        for (const z of [-.63, .63]) addOn(board, new THREE.BoxGeometry(2.85, .025, .035), railMaterial, [0, .08, z]);
-        for (let i=0;i<13;i++) for (const z of [-.42,-.3,.3,.42]) addOn(board, new THREE.CylinderGeometry(.018,.018,.018,8), mat('#3e6259'), [-1.3+i*.21,.085,z], false);
-        const resistor = (x, label, value) => {
-            const g = new THREE.Group(); g.position.set(x, .15, 0); board.add(g); g.userData.objectName = `Resistor ${label}`;
-            addOn(g, new THREE.CylinderGeometry(.09,.09,.33,20), mat('#d5b781'), [0,.08,0]).rotation.z = Math.PI/2;
-            for (const z of [-.25,.25]) { const lead = addOn(g, new THREE.CylinderGeometry(.018,.018,.38,10), steel, [z,.08,0]); lead.rotation.z=Math.PI/2; }
-            for (let n=0;n<3;n++) { const band = addOn(g, new THREE.CylinderGeometry(.095,.095,.025,20), mat(['#70503a','#b87938','#4a3a2f'][n]), [-.08+n*.09,.08,0]); band.rotation.z=Math.PI/2; }
-            interactive.push(g); state.resistorMeshes.push(g); return g;
+        const board = group('Papan Breadboard');
+        board.position.set(0, 1.26, 0.05);
+        addOn(board, new THREE.BoxGeometry(3.2, 0.14, 1.75), new THREE.MeshStandardMaterial({ map: breadboardTex, roughness: 0.55 }), [0, 0, 0]);
+
+        const resistor = (x, label, bands) => {
+            const g = new THREE.Group();
+            g.position.set(x, 0.15, 0);
+            board.add(g);
+            g.userData.objectName = `Resistor ${label}`;
+            addOn(g, new THREE.CylinderGeometry(0.095, 0.095, 0.36, 24), mat('#dfc08c', 0.45, 0.05), [0, 0.08, 0]).rotation.z = Math.PI / 2;
+            for (const z of [-0.26, 0.26]) {
+                const lead = addOn(g, new THREE.CylinderGeometry(0.018, 0.018, 0.38, 12), steel, [z, 0.08, 0]);
+                lead.rotation.z = Math.PI / 2;
+            }
+            for (let n = 0; n < 3; n++) {
+                const band = addOn(g, new THREE.CylinderGeometry(0.102, 0.102, 0.028, 24), mat(bands[n], 0.4, 0), [-0.09 + n * 0.09, 0.08, 0]);
+                band.rotation.z = Math.PI / 2;
+            }
+            interactive.push(g);
+            return g;
         };
-        state.resistorMeshes = [resistor(-.75,'R1',100), resistor(.45,'R2',220)];
-        state.resistorMeshes.forEach((mesh, index) => state.draggable.push({ mesh, kind: 'resistor', index }));
-        const battery = group('Baterai DC'); battery.position.set(-2.0, 1.34, .55);
-        addOn(battery,new THREE.BoxGeometry(.65,.35,.42),mat('#536d70'),[0,.1,0]);
-        addOn(battery,new THREE.CylinderGeometry(.08,.08,.08,16),steel,[-.17,.32,0]); addOn(battery,new THREE.CylinderGeometry(.08,.08,.08,16),mat('#c57c65'),[.17,.32,0]);
-        const lamp = group('Lampu indikator'); lamp.position.set(2.05,1.34,.48);
-        addOn(lamp,new THREE.CylinderGeometry(.12,.16,.24,20),steel,[0,.13,0]);
-        state.lampMaterial = new THREE.MeshStandardMaterial({color:'#fff0b7', emissive:'#000000', emissiveIntensity:0.2, roughness:.2});
-        addOn(lamp,new THREE.SphereGeometry(.2,24,18),state.lampMaterial,[0,.38,0]);
-        const wireMat = new THREE.MeshStandardMaterial({color:'#b55f50',roughness:.4});
+        state.resistorMeshes = [
+            resistor(-0.7, 'R1', ['#6b4226', '#222222', '#b93829']),
+            resistor(0.6, 'R2', ['#b93829', '#b93829', '#6b4226']),
+        ];
+
+        const battery = group('Catu Daya DC');
+        battery.position.set(-2.15, 1.26, 0.28);
+        addOn(battery, new THREE.BoxGeometry(0.74, 0.42, 0.48), darkMetal, [0, 0.15, 0]);
+        addOn(battery, new THREE.CylinderGeometry(0.06, 0.06, 0.09, 16), mat('#2b3334', 0.4, 0.6), [-0.18, 0.4, 0.1]);
+        addOn(battery, new THREE.CylinderGeometry(0.06, 0.06, 0.09, 16), mat('#c84e40', 0.4, 0.3), [0.18, 0.4, 0.1]);
+
+        const lamp = group('Lampu Pijar');
+        lamp.position.set(2.15, 1.26, 0.28);
+        addOn(lamp, new THREE.CylinderGeometry(0.14, 0.19, 0.24, 24), brass, [0, 0.12, 0]);
+        state.lampMaterial = new THREE.MeshPhysicalMaterial({
+            color: '#fff6d6',
+            emissive: '#000000',
+            emissiveIntensity: 0.1,
+            roughness: 0.08,
+            transparent: true,
+            opacity: 0.88,
+        });
+        addOn(lamp, new THREE.SphereGeometry(0.23, 28, 20), state.lampMaterial, [0, 0.4, 0]);
+        state.lampLight = new THREE.PointLight(0xffdf80, 0, 5);
+        state.lampLight.position.set(2.15, 1.75, 0.28);
+        scene.add(state.lampLight);
+
         state.wires = [];
-        const wire = (points,color) => { const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))); const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,32,.025,8,false),new THREE.MeshStandardMaterial({color,roughness:.4,emissive:'#000000'})); scene.add(mesh); state.wires.push(mesh); };
-        wire([[-2,1.8,.55],[-1.8,2.05,.55],[-1.3,1.95,.3],[-.8,1.8,-.1]],'#ba6454');
-        wire([[.7,1.8,-.1],[1.2,2.0,.15],[1.7,1.85,.48],[2.05,1.7,.48]],'#527d91');
-        wire([[2.05,1.7,.48],[2.6,1.8,.8],[2.9,1.6,.7],[2.2,1.4,-.9]],'#ba6454');
-        state.electronDots=[];
-        for(let i=0;i<12;i++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:'#b5e5d1'}));dot.visible=false;scene.add(dot);state.electronDots.push(dot);}
+        const wire = (points, color) => {
+            const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
+            const mesh = new THREE.Mesh(
+                new THREE.TubeGeometry(curve, 36, 0.026, 10, false),
+                new THREE.MeshStandardMaterial({ color, roughness: 0.38, metalness: 0.05 })
+            );
+            mesh.castShadow = true;
+            scene.add(mesh);
+            state.wires.push(mesh);
+        };
+        wire([[-2.0, 1.72, 0.32], [-1.7, 1.96, 0.25], [-1.25, 1.82, 0.1], [-0.9, 1.56, 0.05]], '#c45245');
+        wire([[0.85, 1.56, 0.05], [1.35, 1.88, 0.15], [1.85, 1.74, 0.28], [2.15, 1.6, 0.28]], '#3e7794');
+        wire([[2.15, 1.6, 0.28], [2.5, 1.72, 0.55], [2.2, 1.4, -0.65], [-2.15, 1.4, -0.55]], '#c45245');
+
+        state.electronDots = [];
+        for (let i = 0; i < 14; i++) {
+            const dot = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), new THREE.MeshBasicMaterial({ color: '#9df0cf' }));
+            dot.visible = false;
+            scene.add(dot);
+            state.electronDots.push(dot);
+        }
     }
 
-    // A few small scene details make the room feel occupied without heavy assets.
-    for (const x of [-3.1, 3.0]) { const stool = new THREE.Group(); stool.position.set(x,0,-2.25); addOn(stool,new THREE.CylinderGeometry(.38,.38,.12,28),mat('#7d9d91'),[0,.68,0]); addOn(stool,new THREE.CylinderGeometry(.06,.07,.68,16),darkMetal,[0,.32,0]); scene.add(stool); }
-    const grid = new THREE.GridHelper(14, 28, '#c2d4ca', '#d0ddd5'); grid.position.y=.002; grid.material.transparent=true; grid.material.opacity=.27; scene.add(grid);
-
-    let pointerDown = false; let draggingObject = null; let prev = {x:0,y:0}; let theta = Math.atan2(camera.position.x,camera.position.z); let phi = Math.acos(camera.position.y / camera.position.length()); let radius = camera.position.length();
-    const target = new THREE.Vector3(0,1.1,0); const raycaster = new THREE.Raycaster(); const pointer = new THREE.Vector2();
-    const updateCamera = () => { phi=Math.max(.3,Math.min(1.35,phi)); radius=Math.max(5,Math.min(15,radius)); camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta)); camera.lookAt(target); };
+    const updateCamera = () => {
+        zoomDistance = THREE.MathUtils.clamp(zoomDistance, 7.2, 13.5);
+        camera.position.set(
+            baseTarget.x + parallaxX * 0.75,
+            baseTarget.y + 2.25 + parallaxY * 0.35,
+            baseTarget.z + zoomDistance
+        );
+        camera.lookAt(baseTarget);
+    };
     updateCamera();
-    const setPointer = (event) => { const rect=renderer.domElement.getBoundingClientRect(); pointer.x=((event.clientX-rect.left)/rect.width)*2-1; pointer.y=-((event.clientY-rect.top)/rect.height)*2+1; raycaster.setFromCamera(pointer,camera); };
-    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.48);
-    const dragPoint = new THREE.Vector3();
-    const findNamedRoot = (node) => { let current=node; while(current && !current.userData.objectName) current=current.parent; return current; };
-    renderer.domElement.addEventListener('pointerdown',(event)=>{
-        pointerDown=true; prev={x:event.clientX,y:event.clientY}; setPointer(event);
-        const hit=raycaster.intersectObjects(interactive,true)[0];
-        if(hit){
-            const selected=findNamedRoot(hit.object) || hit.object;
-            callbacks.onSelect?.(selected.userData.objectName||'Peralatan');
-            draggingObject=state.draggable.find(item=>item.mesh===selected) || null;
-            if(type==='chemistry'&&selected===state.vinegarBottle)callbacks.onToast?.('Botol cuka dipilih. Seret ke area beaker atau gunakan tombol bahan.');
-            if(type==='chemistry'&&selected===state.sodaBottle)callbacks.onToast?.('Wadah soda kue dipilih. Seret ke area beaker atau gunakan tombol bahan.');
-            if(type==='electrical' && selected.userData.objectName?.startsWith('Resistor')) callbacks.onToast?.('Komponen dipilih. Seret untuk mengatur posisinya di papan.');
-        }
-        renderer.domElement.setPointerCapture(event.pointerId);
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const findNamedRoot = (node) => {
+        let current = node;
+        while (current && !current.userData.objectName) current = current.parent;
+        return current;
+    };
+
+    renderer.domElement.addEventListener('pointermove', (event) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        targetParallaxX = nx * 0.7;
+        targetParallaxY = ny * 0.4;
     });
-    renderer.domElement.addEventListener('pointermove',(event)=>{
-        if(!pointerDown)return;
-        const dx=event.clientX-prev.x; const dy=event.clientY-prev.y;
-        if(draggingObject && (draggingObject.kind==='resistor' || draggingObject.kind==='Botol cuka' || draggingObject.kind==='Wadah soda kue')){
-            setPointer(event);
-            if(raycaster.ray.intersectPlane(dragPlane,dragPoint)){
-                const mesh=draggingObject.mesh;
-                const local=mesh.parent ? mesh.parent.worldToLocal(dragPoint.clone()) : dragPoint;
-                if(draggingObject.kind==='resistor'){
-                    mesh.position.x=THREE.MathUtils.clamp(local.x,-1.25,1.25);
-                    mesh.position.z=THREE.MathUtils.clamp(local.z,-.48,.48);
-                } else {
-                    mesh.position.x=THREE.MathUtils.clamp(local.x,-.6,1.15);
-                    mesh.position.z=THREE.MathUtils.clamp(local.z,-.55,.55);
-                }
-            }
-        } else if(draggingObject && draggingObject.kind==='physics-knob') {
-            const angleInput=document.getElementById('physicsAngle');
-            if(angleInput){ const next=THREE.MathUtils.clamp(Number(angleInput.value)-dy*.22,10,80); angleInput.value=String(Math.round(next)); angleInput.dispatchEvent(new Event('input',{bubbles:true})); }
-        } else {
-            theta-=dx*.006; phi-=dy*.004; updateCamera();
-        }
-        prev={x:event.clientX,y:event.clientY};
+
+    renderer.domElement.addEventListener('pointerleave', () => {
+        targetParallaxX = 0;
+        targetParallaxY = 0;
     });
-    const endPointer=()=>{pointerDown=false;draggingObject=null;};
-    renderer.domElement.addEventListener('pointerup',endPointer); renderer.domElement.addEventListener('pointercancel',endPointer);
-    renderer.domElement.addEventListener('wheel',(event)=>{radius=Math.max(5,Math.min(15,radius+event.deltaY*.008));updateCamera();},{passive:true});
-    const resize=()=>{const w=container.clientWidth;const h=container.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};
-    const observer=new ResizeObserver(resize);observer.observe(container);
-    const clock=new THREE.Clock(); let projectileAnimation=null; let reactionStart=0; let disposed=false;
-    const animate=()=>{if(disposed)return;requestAnimationFrame(animate);const t=clock.getElapsedTime();
-        if(projectileAnimation){const a=projectileAnimation;const sec=Math.min(a.time,(t-a.start)*1.4);const rad=a.angle*Math.PI/180;const x=a.speed*Math.cos(rad)*sec;const y=a.speed*Math.sin(rad)*sec-.5*a.gravity*sec*sec;state.projectile.position.set(-.95+x*.33,1.97+Math.max(y*.33,-1.55),0);if(sec>=a.time){projectileAnimation=null;}}
-        if(state.trajectory && type==='physics' && projectileAnimation){/* line remains visible while animation runs */}
-        if(type==='chemistry'&&state.reaction){state.bubbles.forEach((b,i)=>{b.visible=true;b.position.y=1.45+((t*0.55+i*.17)%1.15);b.position.x=.65+Math.sin(t*2+i)*.2;b.material.opacity=.45+Math.sin(t*4+i)*.25;});if(t-reactionStart>7)state.reaction=false;}
-        if(type==='electrical'&&state.switchOn){state.electronDots.forEach((dot,i)=>{dot.visible=true;const p=((t*.22+i/state.electronDots.length)%1);dot.position.set(-2+p*4.05,1.85+Math.sin(p*Math.PI*2)*.12,.35+Math.cos(p*Math.PI*2)*.42);});}else if(type==='electrical')state.electronDots.forEach(d=>d.visible=false);
-        renderer.render(scene,camera);
-    };animate();requestAnimationFrame(()=>callbacks.onReady?.());
+
+    renderer.domElement.addEventListener('click', (event) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hit = raycaster.intersectObjects(interactive, true)[0];
+        if (!hit) return;
+
+        const selected = findNamedRoot(hit.object) || hit.object;
+        const name = selected.userData.objectName || 'Peralatan';
+        callbacks.onSelect?.(name);
+
+        if (type === 'chemistry' && selected === state.vinegarBottle) {
+            document.getElementById('addVinegar')?.click();
+        } else if (type === 'chemistry' && selected === state.sodaBottle) {
+            document.getElementById('addSoda')?.click();
+        } else if (type === 'physics') {
+            document.getElementById('physicsAngle')?.focus();
+            callbacks.onToast?.(`${name} dipilih. Atur kecepatan atau sudut di panel kanan.`);
+        } else if (type === 'electrical') {
+            if (name.includes('R1')) document.getElementById('resistorOne')?.focus();
+            else if (name.includes('R2')) document.getElementById('resistorTwo')?.focus();
+            callbacks.onToast?.(`${name} dipilih. Ubah nilai atau konfigurasi di panel kanan.`);
+        }
+    });
+
+    const resize = () => {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(container);
+
+    const clock = new THREE.Clock();
+    let projectileAnimation = null;
+    let reactionStart = 0;
+    const animate = () => {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        parallaxX += (targetParallaxX - parallaxX) * 0.08;
+        parallaxY += (targetParallaxY - parallaxY) * 0.08;
+        updateCamera();
+
+        if (projectileAnimation) {
+            const a = projectileAnimation;
+            const sec = Math.min(a.time, (t - a.start) * 1.4);
+            const rad = (a.angle * Math.PI) / 180;
+            const x = a.speed * Math.cos(rad) * sec;
+            const y = a.speed * Math.sin(rad) * sec - 0.5 * a.gravity * sec * sec;
+            state.projectile.position.set(-1.35 + x * 0.3, 1.98 + Math.max(y * 0.3, -1.55), 0.1);
+            if (sec >= a.time) projectileAnimation = null;
+        }
+        if (type === 'chemistry' && state.reaction) {
+            state.bubbles.forEach((b, i) => {
+                b.visible = true;
+                b.position.y = 1.46 + ((t * 0.58 + i * 0.17) % 1.15);
+                b.position.x = 0.85 + Math.sin(t * 2 + i) * 0.22;
+                b.material.opacity = 0.5 + Math.sin(t * 4 + i) * 0.28;
+            });
+            if (t - reactionStart > 7) state.reaction = false;
+        }
+        if (type === 'electrical' && state.switchOn) {
+            state.electronDots.forEach((dot, i) => {
+                dot.visible = true;
+                const p = (t * 0.22 + i / state.electronDots.length) % 1;
+                dot.position.set(-2.0 + p * 4.15, 1.82 + Math.sin(p * Math.PI * 2) * 0.12, 0.28 + Math.cos(p * Math.PI * 2) * 0.35);
+            });
+        } else if (type === 'electrical') {
+            state.electronDots.forEach((d) => { d.visible = false; });
+        }
+        renderer.render(scene, camera);
+    };
+    animate();
+    requestAnimationFrame(() => callbacks.onReady?.());
 
     return {
         resize,
-        cameraAction(action){if(action==='reset'){theta=Math.atan2(6.5,8.5);phi=1.02;radius=11.8;}if(action==='zoom-in')radius-=1;if(action==='zoom-out')radius+=1;updateCamera();},
-        setPhysics(params){if(type!=='physics')return;const rad=params.angle*Math.PI/180;state.physicsRails?.forEach((rail)=>{rail.rotation.z=-rad;});state.projectile.position.set(-.95,1.97,0);const pts=[];const time=2*params.speed*Math.sin(rad)/params.gravity;for(let i=0;i<=45;i++){const t=time*i/45;pts.push(new THREE.Vector3(-.95+params.speed*Math.cos(rad)*t*.33,1.97+(params.speed*Math.sin(rad)*t-.5*params.gravity*t*t)*.33,0));}state.trajectory.geometry.dispose();state.trajectory.geometry=new THREE.BufferGeometry().setFromPoints(pts);state.trajectory.visible=true;},
-        animateProjectile(params){if(type!=='physics')return;this.setPhysics(params);state.projectile.position.set(-.95,1.97,0);projectileAnimation={...params,start:clock.getElapsedTime()};},
-        setChemistryMaterials(params){if(type!=='chemistry')return;state.beakerLiquid.scale.y=params.vinegar?Math.max(.6,params.volume/35):.01;state.beakerLiquid.visible=params.vinegar;state.beakerLiquid.material.color.set(params.vinegar?'#9bcbd4':'#d8ece7');},
-        runChemistry(){if(type!=='chemistry')return;state.reaction=true;reactionStart=clock.getElapsedTime();state.beakerLiquid.material.color.set('#d5e8dc');},
-        resetChemistry(){if(type!=='chemistry')return;state.reaction=false;state.beakerLiquid.visible=false;state.beakerLiquid.scale.y=1;state.bubbles.forEach(b=>b.visible=false);},
-        setCircuit(params){if(type!=='electrical')return;state.switchOn=params.on;state.lampMaterial.emissive.set(params.on?'#f6d46c':'#000000');state.lampMaterial.emissiveIntensity=params.on?2.6:.1;state.lampMaterial.color.set(params.on?'#fff2c1':'#e5dfc3');},
+        cameraAction(action) {
+            if (action === 'reset') zoomDistance = 10.2;
+            if (action === 'zoom-in') zoomDistance -= 0.9;
+            if (action === 'zoom-out') zoomDistance += 0.9;
+            updateCamera();
+        },
+        setPhysics(params) {
+            if (type !== 'physics') return;
+            const rad = (params.angle * Math.PI) / 180;
+            state.physicsRails?.forEach((rail) => { rail.rotation.z = -rad; });
+            state.projectile.position.set(-1.35, 1.98, 0.1);
+            const pts = [];
+            const time = (2 * params.speed * Math.sin(rad)) / params.gravity;
+            for (let i = 0; i <= 45; i++) {
+                const t = (time * i) / 45;
+                pts.push(new THREE.Vector3(-1.35 + params.speed * Math.cos(rad) * t * 0.3, 1.98 + (params.speed * Math.sin(rad) * t - 0.5 * params.gravity * t * t) * 0.3, 0.1));
+            }
+            state.trajectory.geometry.dispose();
+            state.trajectory.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+            state.trajectory.visible = true;
+        },
+        animateProjectile(params) {
+            if (type !== 'physics') return;
+            this.setPhysics(params);
+            state.projectile.position.set(-1.35, 1.98, 0.1);
+            projectileAnimation = { ...params, start: clock.getElapsedTime() };
+        },
+        resetPhysics() {
+            if (type !== 'physics') return;
+            projectileAnimation = null;
+            state.projectile.position.set(-1.35, 1.98, 0.1);
+        },
+        setChemistryMaterials(params) {
+            if (type !== 'chemistry') return;
+            state.beakerLiquid.scale.y = params.vinegar ? Math.max(0.6, params.volume / 35) : 0.01;
+            state.beakerLiquid.visible = params.vinegar;
+            state.beakerLiquid.material.color.set(params.vinegar ? '#9bcbd4' : '#d8ece7');
+            if (state.sodaPowder) {
+                state.sodaPowder.visible = Boolean(params.soda);
+                const s = 0.65 + Math.min(params.mass / 8, 1) * 0.55;
+                state.sodaPowder.scale.set(s, s, s);
+            }
+        },
+        runChemistry() {
+            if (type !== 'chemistry') return;
+            state.reaction = true;
+            reactionStart = clock.getElapsedTime();
+            state.beakerLiquid.material.color.set('#d5e8dc');
+            if (state.sodaPowder) state.sodaPowder.visible = false;
+        },
+        resetChemistry() {
+            if (type !== 'chemistry') return;
+            state.reaction = false;
+            state.beakerLiquid.visible = false;
+            state.beakerLiquid.scale.y = 1;
+            if (state.sodaPowder) state.sodaPowder.visible = false;
+            state.bubbles.forEach((b) => { b.visible = false; });
+        },
+        setCircuit(params) {
+            if (type !== 'electrical') return;
+            state.switchOn = params.on;
+            state.lampMaterial.emissive.set(params.on ? '#ffcf54' : '#000000');
+            state.lampMaterial.emissiveIntensity = params.on ? 3.2 : 0.1;
+            state.lampMaterial.color.set(params.on ? '#fff6cf' : '#e8e4ce');
+            if (state.lampLight) state.lampLight.intensity = params.on ? 7 : 0;
+        },
     };
 }
 

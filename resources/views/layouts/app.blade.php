@@ -7,7 +7,7 @@
     <title>@yield('title', 'Ruang belajar') · VirtuLabs</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/css/virtulab.css', 'resources/js/virtulab.js'])
 </head>
 <body class="vl-body antialiased">
@@ -70,6 +70,10 @@
                     class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'electrical' ? 'is-active' : '' }}">
                     <i class="vl-icon vl-icon-bolt"></i><span>Rangkaian Listrik</span>
                 </a>
+                <a href="{{ route('mentor-call.index') }}"
+                    class="vl-nav-link {{ request()->routeIs('mentor-call.*') ? 'is-active' : '' }}">
+                    <i class="vl-icon vl-icon-signal"></i><span>Video Call Mentor</span>
+                </a>
             </nav>
 
             <div class="vl-sidebar-bottom">
@@ -115,6 +119,9 @@
                 <div class="vl-topbar-actions">
                     <x-jakarta-clock variant="virtulab" />
                     <span class="vl-online"><span></span> LAB ONLINE</span>
+                    <button type="button" data-open-ai-tutor class="vl-button vl-button-soft !px-3 !py-2 !text-xs">
+                        <i class="vl-icon vl-icon-lightbulb"></i> Asisten AI
+                    </button>
                     <a href="{{ route('virtulab.index') }}" class="hidden rounded-xl border border-[#dce8e1] bg-[#edf6f0] px-3 py-2 text-xs font-bold text-[#347d6d] transition hover:bg-[#dff0e6] sm:inline-flex sm:items-center sm:gap-1.5">
                         <i class="vl-icon vl-icon-lab"></i> Ruang 3D
                     </a>
@@ -133,6 +140,7 @@
         </main>
     </div>
 
+    <x-ai-tutor-widget />
     <div class="vl-toast" id="vlToast" role="status" aria-live="polite"></div>
 </body>
 </html>

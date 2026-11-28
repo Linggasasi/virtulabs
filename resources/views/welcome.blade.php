@@ -4,8 +4,9 @@
 @section('meta-description', 'Belajar Fisika, Kimia, dan Biologi lewat pengalaman laboratorium virtual yang interaktif dan aman.')
 
 @section('content')
-    <main class="mx-auto max-w-[1360px] px-5 py-9 sm:px-9 sm:py-12">
-        <section class="rounded-[24px] border border-[#e5ece9] bg-white p-7 sm:p-11">
+    <div class="vl-scroll-progress" aria-hidden="true"></div>
+    <main class="mx-auto max-w-[1360px] px-5 py-9 sm:px-9 sm:py-12" data-apple-scroll>
+        <section class="vl-glass vl-hero-stage vl-reveal p-7 sm:p-11">
             <div class="vl-welcome-row">
                 <div class="max-w-2xl">
                     <div class="vl-eyebrow"><span class="vl-eyebrow-line"></span> VIRTUAL SCIENCE LEARNING</div>
@@ -26,7 +27,7 @@
                     </div>
                 </div>
 
-                <div class="vl-welcome-art hidden sm:grid" aria-hidden="true">
+                <div class="vl-welcome-art vl-hero-art-parallax hidden sm:grid" aria-hidden="true">
                     <div class="vl-orbit orbit-one"></div>
                     <div class="vl-orbit orbit-two"></div>
                     <div class="vl-art-core"><i class="vl-icon vl-icon-atom"></i></div>
@@ -37,7 +38,7 @@
         </section>
 
         <section class="vl-stat-grid" aria-label="Keunggulan VirtuLabs">
-            <article class="vl-stat-card">
+            <article class="vl-stat-card vl-reveal vl-delay-1">
                 <span class="vl-stat-icon mint"><i class="vl-icon vl-icon-flask"></i></span>
                 <div>
                     <small>LABORATORIUM</small>
@@ -45,7 +46,7 @@
                     <span>Bidang Fisika, Kimia &amp; Biologi</span>
                 </div>
             </article>
-            <article class="vl-stat-card">
+            <article class="vl-stat-card vl-reveal vl-delay-2">
                 <span class="vl-stat-icon sand"><i class="vl-icon vl-icon-book"></i></span>
                 <div>
                     <small>ALUR BELAJAR</small>
@@ -53,7 +54,7 @@
                     <span>Materi teori &amp; praktik interaktif</span>
                 </div>
             </article>
-            <article class="vl-stat-card">
+            <article class="vl-stat-card vl-reveal vl-delay-3">
                 <span class="vl-stat-icon blue"><i class="vl-icon vl-icon-chart"></i></span>
                 <div>
                     <small>WORKBENCH 3D</small>
@@ -64,7 +65,7 @@
         </section>
 
         <section id="laboratorium" class="scroll-mt-24">
-            <div class="vl-section-heading">
+            <div class="vl-section-heading vl-reveal">
                 <div>
                     <div class="vl-eyebrow">PILIH RUANG PRAKTIK</div>
                     <h2>Jelajahi laboratorium</h2>
@@ -79,11 +80,12 @@
                         $visualKey = match ($laboratory->slug) {
                             'fisika' => 'physics',
                             'kimia' => 'chemistry',
+                            'biologi' => 'biology',
                             default => 'electrical',
                         };
                         $subjectLabel = str_replace('Laboratorium ', '', $laboratory->name);
                     @endphp
-                    <article class="vl-lab-card lab-{{ $visualKey }}">
+                    <article class="vl-lab-card vl-reveal vl-delay-{{ min($loop->iteration, 3) }} lab-{{ $visualKey }}">
                         <div class="vl-lab-card-top">
                             <span class="vl-subject-pill">{{ $subjectLabel }}</span>
                             <span class="vl-card-duration"><i class="vl-icon vl-icon-signal"></i>Interaktif</span>
@@ -93,6 +95,8 @@
                                 <div class="physics-platform"></div><div class="physics-launcher"></div><div class="physics-ball"></div><div class="physics-target"></div>
                             @elseif ($visualKey === 'chemistry')
                                 <div class="chem-bottle bottle-left"><span></span></div><div class="chem-beaker"><span></span></div><div class="chem-bottle bottle-right"><span></span></div>
+                            @elseif ($visualKey === 'biology')
+                                <div class="bio-cell"><span class="bio-organelle bio-org-a"></span><div class="bio-nucleus"></div><span class="bio-organelle bio-org-b"></span></div>
                             @else
                                 <div class="circuit-board"><span class="circuit-line"></span><span class="circuit-resistor r-one"></span><span class="circuit-resistor r-two"></span><span class="circuit-bulb"></span></div>
                             @endif
@@ -117,7 +121,7 @@
             </div>
         </section>
 
-        <section id="cara-belajar" class="vl-how-panel scroll-mt-24">
+        <section id="cara-belajar" class="vl-how-panel vl-reveal scroll-mt-24">
             <div class="vl-how-copy">
                 <div class="vl-eyebrow">LEARNING FLOW</div>
                 <h2>Belajar dengan cara yang lebih nyata.</h2>
@@ -144,20 +148,20 @@
             </div>
         </section>
 
-        <section class="mt-7 overflow-hidden rounded-[22px] p-8 text-center text-white sm:p-12" style="background: linear-gradient(165deg,#102a31,#173a40 70%,#15343b);">
+        <section class="vl-glass-dark vl-reveal mt-7 overflow-hidden p-8 text-center text-white sm:p-12">
             <div class="mx-auto max-w-2xl">
-                <p class="text-[10px] font-extrabold uppercase tracking-[1.8px] text-[#83aaa5]">LABORATORIUM KELAS VIRTUAL</p>
-                <h2 class="mt-3 font-['Manrope'] text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                <p class="text-[10px] font-extrabold uppercase tracking-[1.8px] text-[#9ac8c0]">LABORATORIUM KELAS VIRTUAL</p>
+                <h2 class="mt-3 font-['Newsreader'] text-3xl font-semibold tracking-tight text-white sm:text-4xl">
                     Pertanyaan sainsmu layak untuk dijelajahi.
                 </h2>
-                <p class="mt-3 text-sm leading-relaxed text-[#c3d8d4]">
+                <p class="mt-3 text-sm leading-relaxed text-[#cce1dc]">
                     Buat akun siswa untuk menyimpan progres praktikum, mencoba simulasi 3D, dan mencatat hasil pengamatanmu.
                 </p>
                 <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-                    <a href="{{ route('register') }}" class="rounded-xl bg-[#bce4d6] px-5 py-3 text-xs font-extrabold text-[#102a31] transition hover:bg-white">
+                    <a href="{{ route('register') }}" class="rounded-xl bg-[#bce4d6] px-5 py-3 text-xs font-extrabold text-[#102a31] shadow-sm transition hover:bg-white">
                         Daftar gratis
                     </a>
-                    <a href="{{ route('virtulab.index') }}" class="rounded-xl border border-white/20 px-5 py-3 text-xs font-bold text-[#e5f1ec] transition hover:bg-white/10">
+                    <a href="{{ route('virtulab.index') }}" class="rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-xs font-bold text-[#e5f1ec] backdrop-blur-sm transition hover:bg-white/20">
                         Buka katalog 3D
                     </a>
                 </div>

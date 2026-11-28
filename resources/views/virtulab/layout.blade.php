@@ -7,7 +7,7 @@
     <title>{{ $pageTitle ?? 'VirtuLab' }} · VirtuLab</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/virtulab.css', 'resources/js/virtulab.js'])
 </head>
 <body class="vl-body">
@@ -33,6 +33,7 @@
 
             <div class="vl-nav-label vl-nav-label-spaced">LEARNING</div>
             <a href="{{ route('virtulab.index') }}#learning-path" class="vl-nav-link"><i class="vl-icon vl-icon-book"></i><span>Materi & Modul</span></a>
+            <a href="{{ route('mentor-call.index') }}" class="vl-nav-link {{ request()->routeIs('mentor-call.*') ? 'is-active' : '' }}"><i class="vl-icon vl-icon-signal"></i><span>Video Call Mentor</span></a>
 
             <div class="vl-sidebar-bottom">
                 <div class="vl-sidebar-note">
@@ -51,7 +52,7 @@
                 <div class="vl-topbar-actions">
                     <x-jakarta-clock variant="virtulab" />
                     <span class="vl-online"><span></span> LAB ONLINE</span>
-                    <button class="vl-help-button" title="Informasi"><i class="vl-icon vl-icon-help"></i></button>
+                    <button type="button" class="vl-help-button" title="Informasi"><i class="vl-icon vl-icon-help"></i></button>
                 </div>
             </header>
             <div class="vl-content">
@@ -59,6 +60,7 @@
             </div>
         </main>
     </div>
+    <x-ai-tutor-widget />
     <div class="vl-toast" id="vlToast" role="status" aria-live="polite"></div>
 </body>
 </html>
