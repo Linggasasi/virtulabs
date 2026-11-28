@@ -12,9 +12,9 @@
             <h1 class="max-w-xl font-['Newsreader'] text-5xl font-semibold leading-[1.08] tracking-tight text-[#132a2e]">Sains lebih seru saat kamu ikut mencoba.</h1>
             <p class="mt-5 max-w-lg text-lg leading-8 text-[#24474d]">Buat akun siswa untuk menjelajahi laboratorium, menyimpan hasil praktikum, dan memantau perjalanan belajarmu.</p>
             <div class="mt-9 grid max-w-md grid-cols-3 gap-3.5">
-                <div class="vl-glass p-4"><span class="text-xs font-extrabold uppercase tracking-wider text-[#3d6f85]">01</span><p class="mt-2 text-sm font-bold text-[#132a2e]">Fisika</p></div>
-                <div class="vl-glass p-4"><span class="text-xs font-extrabold uppercase tracking-wider text-[#9c7238]">02</span><p class="mt-2 text-sm font-bold text-[#132a2e]">Kimia</p></div>
-                <div class="vl-glass p-4"><span class="text-xs font-extrabold uppercase tracking-wider text-[#2c7e6d]">03</span><p class="mt-2 text-sm font-bold text-[#132a2e]">Biologi</p></div>
+                <div class="vl-glass p-4"><span class="inline-flex text-[#3d6f85]"><x-vl-subject-icon subject="physics" class="size-5" /></span><p class="mt-2 text-sm font-bold text-[#132a2e]">Fisika</p></div>
+                <div class="vl-glass p-4"><span class="inline-flex text-[#9c7238]"><x-vl-subject-icon subject="chemistry" class="size-5" /></span><p class="mt-2 text-sm font-bold text-[#132a2e]">Kimia</p></div>
+                <div class="vl-glass p-4"><span class="inline-flex text-[#2c7e6d]"><x-vl-subject-icon subject="biology" class="size-5" /></span><p class="mt-2 text-sm font-bold text-[#132a2e]">Biologi</p></div>
             </div>
         </section>
 

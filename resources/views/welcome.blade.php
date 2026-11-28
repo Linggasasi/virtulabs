@@ -19,7 +19,7 @@
                             Mulai belajar <i class="vl-icon vl-icon-arrow-right"></i>
                         </a>
                         <a href="{{ route('virtulab.index') }}" class="vl-button vl-button-outline">
-                            <i class="vl-icon vl-icon-lab"></i> Coba Simulasi 3D
+                            <x-vl-logo class="size-4" /> Coba Simulasi 3D
                         </a>
                         <a href="#laboratorium" class="vl-button vl-button-soft">
                             Jelajahi laboratorium
@@ -30,7 +30,7 @@
                 <div class="vl-welcome-art vl-hero-art-parallax hidden sm:grid" aria-hidden="true">
                     <div class="vl-orbit orbit-one"></div>
                     <div class="vl-orbit orbit-two"></div>
-                    <div class="vl-art-core"><i class="vl-icon vl-icon-atom"></i></div>
+                    <div class="vl-art-core"><x-vl-subject-icon subject="physics" class="size-9" /></div>
                     <span class="vl-art-dot dot-a"></span>
                     <span class="vl-art-dot dot-b"></span>
                 </div>
@@ -39,7 +39,9 @@
 
         <section class="vl-stat-grid" aria-label="Keunggulan VirtuLabs">
             <article class="vl-stat-card vl-reveal vl-delay-1">
-                <span class="vl-stat-icon mint"><i class="vl-icon vl-icon-flask"></i></span>
+                <span class="vl-stat-icon mint">
+                    <x-vl-logo class="size-6" />
+                </span>
                 <div>
                     <small>LABORATORIUM</small>
                     <strong>{{ str_pad((string) max($laboratories->count(), 3), 2, '0', STR_PAD_LEFT) }}</strong>
@@ -47,7 +49,12 @@
                 </div>
             </article>
             <article class="vl-stat-card vl-reveal vl-delay-2">
-                <span class="vl-stat-icon sand"><i class="vl-icon vl-icon-book"></i></span>
+                <span class="vl-stat-icon sand">
+                    <svg viewBox="0 0 24 24" fill="none" class="size-6" aria-hidden="true">
+                        <path d="M12 6.2C10.2 4.8 7.5 4.4 4.5 5V18.5C7.5 17.9 10.2 18.3 12 19.7M12 6.2C13.8 4.8 16.5 4.4 19.5 5V18.5C16.5 17.9 13.8 18.3 12 19.7M12 6.2V19.7" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M7.2 9.2H9.8M7.2 12.2H9.8M14.2 9.2H16.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.7"/>
+                    </svg>
+                </span>
                 <div>
                     <small>ALUR BELAJAR</small>
                     <strong>2 Mode</strong>
@@ -55,7 +62,13 @@
                 </div>
             </article>
             <article class="vl-stat-card vl-reveal vl-delay-3">
-                <span class="vl-stat-icon blue"><i class="vl-icon vl-icon-chart"></i></span>
+                <span class="vl-stat-icon blue">
+                    <svg viewBox="0 0 24 24" fill="none" class="size-6" aria-hidden="true">
+                        <path d="M12 3.2L19.5 7.5V16.5L12 20.8L4.5 16.5V7.5L12 3.2Z" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/>
+                        <path d="M4.5 7.5L12 11.8L19.5 7.5M12 11.8V20.8" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="11.8" r="1.6" fill="currentColor"/>
+                    </svg>
+                </span>
                 <div>
                     <small>WORKBENCH 3D</small>
                     <strong>Real-time</strong>
@@ -87,7 +100,7 @@
                     @endphp
                     <article class="vl-lab-card vl-reveal vl-delay-{{ min($loop->iteration, 3) }} lab-{{ $visualKey }}">
                         <div class="vl-lab-card-top">
-                            <span class="vl-subject-pill">{{ $subjectLabel }}</span>
+                            <span class="vl-subject-pill inline-flex items-center gap-1.5"><x-vl-subject-icon :subject="$laboratory->slug" class="size-3.5" /> {{ $subjectLabel }}</span>
                             <span class="vl-card-duration"><i class="vl-icon vl-icon-signal"></i>Interaktif</span>
                         </div>
                         <div class="vl-lab-illustration illustration-{{ $visualKey }}" aria-hidden="true">

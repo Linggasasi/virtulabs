@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Ruang belajar') · VirtuLabs</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,30 +15,33 @@
     <div class="vl-app-shell">
         <aside class="vl-sidebar" id="vlSidebar">
             <a class="vl-brand" href="{{ route('home') }}">
-                <span class="vl-brand-mark"><i class="vl-icon vl-icon-flask"></i></span>
+                <span class="vl-brand-mark"><x-vl-logo class="size-6" /></span>
                 <span><strong>VirtuLabs</strong><small>INTERACTIVE SCIENCE LAB</small></span>
             </a>
 
             <div class="vl-nav-label">WORKSPACE</div>
             <nav class="vl-nav" aria-label="Navigasi utama">
                 <a href="{{ auth()->check() ? route('dashboard') : route('home') }}"
+                    data-nav-fx="default"
                     class="vl-nav-link {{ request()->routeIs('dashboard', 'student.dashboard', 'admin.dashboard') ? 'is-active' : '' }}">
                     <i class="vl-icon vl-icon-grid"></i><span>Ringkasan</span>
                 </a>
 
                 @foreach ($navigationLaboratories as $navigationLaboratory)
                     @php
-                        $navIcon = match ($navigationLaboratory->slug) {
-                            'fisika' => 'vl-icon-atom',
-                            'kimia' => 'vl-icon-flask',
-                            default => 'vl-icon-lab',
-                        };
                         $isCurrentLab = request()->routeIs('laboratories.show')
                             && request()->route('laboratory')?->slug === $navigationLaboratory->slug;
+                        $fxType = match ($navigationLaboratory->slug) {
+                            'fisika' => 'physics',
+                            'kimia' => 'chemistry',
+                            'biologi' => 'biology',
+                            default => 'default',
+                        };
                     @endphp
                     <a href="{{ route('laboratories.show', $navigationLaboratory->slug) }}"
+                        data-nav-fx="{{ $fxType }}"
                         class="vl-nav-link {{ $isCurrentLab ? 'is-active' : '' }}">
-                        <i class="vl-icon {{ $navIcon }}"></i>
+                        <x-vl-subject-icon :subject="$navigationLaboratory->slug" class="size-[18px] shrink-0" />
                         <span>{{ str_replace('Laboratorium ', '', $navigationLaboratory->name) }}</span>
                     </a>
                 @endforeach
@@ -55,22 +59,32 @@
             <div class="vl-nav-label vl-nav-label-spaced">SIMULASI 3D</div>
             <nav class="vl-nav" aria-label="Simulasi 3D Interaktif">
                 <a href="{{ route('virtulab.index') }}"
+                    data-nav-fx="default"
                     class="vl-nav-link {{ request()->routeIs('virtulab.index') ? 'is-active' : '' }}">
                     <i class="vl-icon vl-icon-book"></i><span>Katalog Lab 3D</span>
                 </a>
                 <a href="{{ route('virtulab.lab', 'physics') }}"
+                    data-nav-fx="physics"
                     class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'physics' ? 'is-active' : '' }}">
-                    <i class="vl-icon vl-icon-atom"></i><span>Gerak Parabola</span>
+                    <x-vl-subject-icon subject="physics" class="size-[18px] shrink-0" /><span>Gerak Parabola</span>
                 </a>
                 <a href="{{ route('virtulab.lab', 'chemistry') }}"
+                    data-nav-fx="chemistry"
                     class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'chemistry' ? 'is-active' : '' }}">
-                    <i class="vl-icon vl-icon-flask"></i><span>Reaksi Asam–Basa</span>
+                    <x-vl-subject-icon subject="chemistry" class="size-[18px] shrink-0" /><span>Reaksi Asam–Basa</span>
                 </a>
                 <a href="{{ route('virtulab.lab', 'electrical') }}"
+                    data-nav-fx="electrical"
                     class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'electrical' ? 'is-active' : '' }}">
-                    <i class="vl-icon vl-icon-bolt"></i><span>Rangkaian Listrik</span>
+                    <x-vl-subject-icon subject="electrical" class="size-[18px] shrink-0" /><span>Rangkaian Listrik</span>
+                </a>
+                <a href="{{ route('quizzes.index') }}"
+                    data-nav-fx="default"
+                    class="vl-nav-link {{ request()->routeIs('quizzes.*') ? 'is-active' : '' }}">
+                    <i class="vl-icon vl-icon-book"></i><span>Kuis &amp; Evaluasi</span>
                 </a>
                 <a href="{{ route('mentor-call.index') }}"
+                    data-nav-fx="default"
                     class="vl-nav-link {{ request()->routeIs('mentor-call.*') ? 'is-active' : '' }}">
                     <i class="vl-icon vl-icon-signal"></i><span>Video Call Mentor</span>
                 </a>

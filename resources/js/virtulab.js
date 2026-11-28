@@ -27,6 +27,59 @@ initializeAiTutor();
         toast('Pilih laboratorium, atur parameter eksperimen di panel kanan, lalu amati hasilnya.');
     });
 
+    // Subject-specific sidebar click animations (Physics, Chemistry, Biology, Electrical)
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('.vl-sidebar .vl-nav-link[data-nav-fx]').forEach((link) => {
+        link.addEventListener('click', (event) => {
+            if (reducedMotion || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+                return;
+            }
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('#')) {
+                return;
+            }
+
+            event.preventDefault();
+            const fx = link.getAttribute('data-nav-fx') || 'default';
+            link.classList.remove('is-animating');
+            void link.offsetWidth;
+            link.classList.add('is-animating');
+
+            const burst = document.createElement('span');
+            burst.className = 'vl-nav-fx-burst';
+
+            if (fx === 'physics') {
+                for (let i = 0; i < 2; i++) {
+                    const wave = document.createElement('span');
+                    wave.className = 'vl-fx-wave';
+                    wave.style.animationDelay = `${i * 90}ms`;
+                    burst.appendChild(wave);
+                }
+            } else if (fx === 'chemistry') {
+                [16, 23, 30, 40].forEach((leftPx, idx) => {
+                    const bubble = document.createElement('span');
+                    bubble.className = 'vl-fx-bubble';
+                    bubble.style.left = `${leftPx}px`;
+                    bubble.style.animationDelay = `${idx * 45}ms`;
+                    burst.appendChild(bubble);
+                });
+            } else if (fx === 'biology') {
+                const bio = document.createElement('span');
+                bio.className = 'vl-fx-bio';
+                burst.appendChild(bio);
+            } else {
+                const spark = document.createElement('span');
+                spark.className = 'vl-fx-spark';
+                burst.appendChild(spark);
+            }
+
+            link.appendChild(burst);
+            window.setTimeout(() => {
+                window.location.href = href;
+            }, 260);
+        });
+    });
+
     const labRoot = document.getElementById('virtulabLab');
     if (!labRoot) return;
 

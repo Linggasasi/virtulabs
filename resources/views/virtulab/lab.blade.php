@@ -84,6 +84,9 @@
                     <button class="vl-button vl-button-soft vl-full" id="resetExperiment">Reset rangkaian</button>
                 @endif
                 <div class="vl-control-foot"><i class="vl-icon vl-icon-shield"></i> Simulasi edukatif · Bukan pengganti praktikum fisik</div>
+                <a href="{{ route('quizzes.index') }}" class="vl-button vl-button-soft vl-full">
+                    <i class="vl-icon vl-icon-book"></i> Uji Pemahaman (Kuis)
+                </a>
                 <a href="{{ route('mentor-call.index', ['topic' => $lab['subject'].' · '.$lab['name']]) }}" class="vl-button vl-button-outline vl-full">
                     <i class="vl-icon vl-icon-signal"></i> Kesulitan? Video Call Mentor
                 </a>

@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="@yield('meta-description', 'Laboratorium virtual untuk belajar sains melalui eksperimen yang interaktif.')">
     <title>@yield('title', 'VirtuLabs') · VirtuLabs</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,7 +17,7 @@
         <nav class="mx-auto flex h-[76px] max-w-[1360px] items-center justify-between px-5 sm:px-9" aria-label="Navigasi utama">
             <a href="{{ route('home') }}" class="flex items-center gap-3 text-[#132a2e]" aria-label="VirtuLabs, beranda">
                 <span class="vl-brand-mark">
-                    <i class="vl-icon vl-icon-flask"></i>
+                    <x-vl-logo class="size-6" />
                 </span>
                 <span class="leading-tight">
                     <span class="block font-['Newsreader'] text-xl font-semibold tracking-tight text-[#132a2e]">VirtuLabs</span>

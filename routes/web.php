@@ -13,6 +13,7 @@ use App\Http\Controllers\LaboratoryController;
 use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MentorCallController;
+use App\Http\Controllers\QuizController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
 use App\Http\Controllers\VirtuLabController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,12 @@ Route::get('/', LandingPageController::class)->name('home');
 
 Route::get('/virtulab', [VirtuLabController::class, 'index'])->name('virtulab.index');
 Route::get('/virtulab/lab/{slug}', [VirtuLabController::class, 'show'])->name('virtulab.lab');
+
+Route::prefix('quizzes')->name('quizzes.')->group(function () {
+    Route::get('/', [QuizController::class, 'index'])->name('index');
+    Route::get('/{quiz}', [QuizController::class, 'show'])->name('show');
+    Route::post('/{quiz}/submit', [QuizController::class, 'submit'])->name('submit');
+});
 
 Route::post('/ai-tutor/chat', [AiTutorController::class, 'chat'])
     ->middleware('throttle:30,1')

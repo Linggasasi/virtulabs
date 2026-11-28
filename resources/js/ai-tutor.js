@@ -86,17 +86,18 @@ export function initializeAiTutor() {
 
     const setOpen = (open) => {
         if (!drawer || !toggleBtn) return;
-        drawer.hidden = !open;
+        drawer.classList.toggle('is-open', open);
+        drawer.setAttribute('aria-hidden', String(!open));
         toggleBtn.setAttribute('aria-expanded', String(open));
         if (open) {
             const ctx = extractPageContext();
             if (contextLabel) contextLabel.textContent = ctx.title;
-            input?.focus();
+            window.setTimeout(() => input?.focus(), 160);
         }
     };
 
     toggleBtn?.addEventListener('click', () => {
-        setOpen(drawer?.hidden ?? true);
+        setOpen(!drawer?.classList.contains('is-open'));
     });
     document.querySelectorAll('[data-open-ai-tutor]').forEach((btn) => {
         btn.addEventListener('click', () => setOpen(true));

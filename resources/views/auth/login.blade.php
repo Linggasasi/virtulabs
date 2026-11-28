@@ -12,13 +12,13 @@
             <h1 class="max-w-xl font-['Newsreader'] text-5xl font-semibold leading-[1.08] tracking-tight text-[#132a2e]">Lanjutkan rasa ingin tahumu.</h1>
             <p class="mt-5 max-w-lg text-lg leading-8 text-[#24474d]">Masuk untuk melihat praktikum, mencatat pengamatan, dan melanjutkan progres belajarmu.</p>
             <div class="mt-10 flex items-center gap-3 text-sm font-semibold text-[#24474d]">
-                <span class="vl-stat-icon blue !size-10 !text-xs font-extrabold">01</span>
+                <span class="vl-stat-icon blue !size-10"><x-vl-subject-icon subject="physics" class="size-5" /></span>
                 Fisika
                 <span class="mx-1 text-[#8da6a2]">/</span>
-                <span class="vl-stat-icon sand !size-10 !text-xs font-extrabold">02</span>
+                <span class="vl-stat-icon sand !size-10"><x-vl-subject-icon subject="chemistry" class="size-5" /></span>
                 Kimia
                 <span class="mx-1 text-[#8da6a2]">/</span>
-                <span class="vl-stat-icon mint !size-10 !text-xs font-extrabold">03</span>
+                <span class="vl-stat-icon mint !size-10"><x-vl-subject-icon subject="biology" class="size-5" /></span>
                 Biologi
             </div>
         </section>

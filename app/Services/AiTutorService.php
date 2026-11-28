@@ -144,63 +144,141 @@ class AiTutorService
         return "Kamu adalah Asisten AI VirtuLabs, tutor sains berbahasa Indonesia yang ramah, ringkas, dan akurat untuk siswa SMP/SMA.\n"
             ."Topik/halaman yang sedang dipelajari siswa: {$contextTitle}.\n"
             .($snippet !== '' ? "Konteks materi di halaman:\n{$snippet}\n" : '')
-            .'Jawab dalam bahasa Indonesia yang jelas, gunakan poin-poin rapi jika merangkum, jelaskan rumus secara sederhana, dan hubungkan dengan praktik laboratorium jika relevan.';
+            .'Jawab pertanyaan pengguna secara langsung dalam bahasa Indonesia yang jelas, gunakan poin-poin rapi jika merangkum, jelaskan rumus secara sederhana, dan hubungkan dengan praktik laboratorium jika relevan.';
     }
 
     private function generateLocalGroundedReply(string $message, string $contextTitle, string $contextContent): string
     {
-        $lower = mb_strtolower($message);
-        $combined = mb_strtolower($contextTitle.' '.$contextContent.' '.$message);
+        $lower = mb_strtolower(trim($message));
+        $pageContext = mb_strtolower($contextTitle.' '.$contextContent);
 
+        // 1. Page-specific intents (summarize, quiz questions, formulas, practice tips)
         if (Str::contains($lower, ['rangkum', 'ringkas', 'kesimpulan', 'inti', 'poin'])) {
             return $this->summarizeContext($contextTitle, $contextContent);
         }
 
         if (Str::contains($lower, ['soal', 'latihan', 'kuis', 'uji'])) {
-            return $this->buildPracticeQuestions($combined, $contextTitle);
+            return $this->buildPracticeQuestions($lower.' '.$pageContext, $contextTitle);
         }
 
         if (Str::contains($lower, ['rumus', 'persamaan', 'hitung'])) {
-            return $this->explainFormulas($combined, $contextTitle);
+            return $this->explainFormulas($lower.' '.$pageContext, $contextTitle);
         }
 
         if (Str::contains($lower, ['praktik', 'simulasi', 'eksperimen', 'coba'])) {
-            return $this->explainPracticeTips($combined, $contextTitle);
+            return $this->explainPracticeTips($lower.' '.$pageContext, $contextTitle);
         }
 
-        if (Str::contains($combined, ['parabola', 'proyektil', 'elevasi', 'gravitasi', 'fisika'])) {
-            return "Dalam **{$contextTitle}** (Fisika - Gerak Parabola):\n"
+        // 2. Scientist & general science Q&A based on the USER'S question ($lower)
+        if (Str::contains($lower, ['fisikawan', 'ilmuwan fisika', 'penemu fisika', 'tokoh fisika'])) {
+            return "**Beberapa Fisikawan Terkenal & Kontribusinya:**\n"
+                ."- **Isaac Newton**: Hukum gerak, gravitasi universal, dan kalkulus.\n"
+                ."- **Albert Einstein**: Teori relativitas dan efek fotolistrik.\n"
+                ."- **Galileo Galilei**: Pelopor eksperimen gerak jatuh bebas & gerak parabola.\n"
+                ."- **Michael Faraday**: Induksi elektromagnetik (dasar generator listrik).\n"
+                ."- **Marie Curie**: Penelitian radioaktivitas (peraih 2 Hadiah Nobel).\n"
+                .'- **Nikola Tesla**: Pengembangan sistem arus bolak-balik (AC).';
+        }
+
+        if (Str::contains($lower, ['kimiawan', 'ilmuwan kimia', 'tokoh kimia'])) {
+            return "**Beberapa Ilmuwan Kimia Terkenal:**\n"
+                ."- **Antoine Lavoisier**: Hukum kekekalan massa (Bapak Kimia Modern).\n"
+                ."- **Dmitri Mendeleev**: Penyusun Tabel Periodik Unsur.\n"
+                ."- **Marie Curie**: Penemu unsur polonium dan radium.\n"
+                .'- **John Dalton**: Teori atom modern.';
+        }
+
+        if (Str::contains($lower, ['biolog', 'ilmuwan biologi', 'tokoh biologi'])) {
+            return "**Beberapa Ilmuwan Biologi Terkenal:**\n"
+                ."- **Robert Hooke**: Penemu istilah *sel* melalui pengamatan mikroskop.\n"
+                ."- **Gregor Mendel**: Bapak Genetika (hukum pewarisan sifat).\n"
+                ."- **Louis Pasteur**: Mikrobiologi, vaksinasi, dan pasteurisasi.\n"
+                .'- **Charles Darwin**: Teori evolusi melalui seleksi alam.';
+        }
+
+        if (Str::contains($lower, ['parabola', 'proyektil', 'elevasi', 'gravitasi'])) {
+            return "**Penjelasan Gerak Parabola:**\n"
                 ."- Gerak parabola adalah gabungan gerak lurus beraturan (horizontal, sumbu-x) dan gerak lurus berubah beraturan (vertikal, sumbu-y karena gravitasi).\n"
                 ."- **Sudut elevasi 45°** menghasilkan jarak tempuh horizontal maksimum pada ketinggian awal dan akhir yang sama.\n"
-                ."- Semakin besar **kecepatan awal (v₀)**, jarak dan tinggi maksimum bertambah secara kuadrat.\n\n"
-                .'Ingin saya buatkan **rangkuman materi** atau **3 soal latihan** untuk topik ini?';
+                .'- Semakin besar **kecepatan awal (v₀)**, jarak dan tinggi maksimum bertambah secara kuadrat.';
         }
 
-        if (Str::contains($combined, ['asam', 'basa', 'cuka', 'soda', 'co2', 'kimia'])) {
-            return "Dalam **{$contextTitle}** (Kimia - Reaksi Asam–Basa):\n"
+        if (Str::contains($lower, ['asam', 'basa', 'cuka', 'soda', 'co2'])) {
+            return "**Penjelasan Reaksi Asam–Basa (Cuka + Soda Kue):**\n"
                 ."- **Cuka** mengandung asam asetat (CH₃COOH) dan **soda kue** mengandung natrium bikarbonat (NaHCO₃).\n"
-                ."- Saat keduanya bereaksi, terbentuk natrium asetat, air (H₂O), dan **gas karbon dioksida (CO₂)** yang tampak sebagai gelembung.\n"
-                ."- Jumlah gas yang terbentuk dibatasi oleh **pereaksi pembatas** (zat yang lebih dulu habis secara stoikiometri).\n\n"
-                .'Anda bisa klik *"Rangkum materi ini"* atau tanyakan bagian reaksi mana yang masih membingungkan.';
+                ."- Saat bereaksi, terbentuk natrium asetat, air (H₂O), dan **gas karbon dioksida (CO₂)** yang tampak sebagai gelembung.\n"
+                .'- Jumlah gas dibatasi oleh **pereaksi pembatas** (zat yang lebih dulu habis).';
         }
 
-        if (Str::contains($combined, ['listrik', 'ohm', 'resistor', 'seri', 'paralel', 'arus', 'tegangan'])) {
-            return "Dalam **{$contextTitle}** (Rangkaian Listrik & Hukum Ohm):\n"
-                ."- **Hukum Ohm**: `I = V / R` (arus berbanding lurus dengan tegangan, berbanding terbalik dengan hambatan).\n"
-                ."- **Rangkaian Seri**: `R_total = R1 + R2` (arus sama di tiap resistor, hambatan total membesar).\n"
-                ."- **Rangkaian Paralel**: `1/R_total = 1/R1 + 1/R2` (tegangan sama di tiap cabang, hambatan total lebih kecil sehingga arus total lebih besar dan lampu lebih terang).\n\n"
-                .'Mau saya bantu buatkan **contoh hitungan** atau **soal latihan**?';
+        if (Str::contains($lower, ['listrik', 'ohm', 'resistor', 'seri', 'paralel', 'arus', 'tegangan'])) {
+            return "**Penjelasan Rangkaian Listrik & Hukum Ohm:**\n"
+                ."- **Hukum Ohm**: `I = V / R` (arus sebanding dengan tegangan, berbanding terbalik dengan hambatan).\n"
+                ."- **Seri**: `R_total = R1 + R2` (arus sama, hambatan membesar).\n"
+                .'- **Paralel**: `1/R_total = 1/R1 + 1/R2` (hambatan total mengecil sehingga arus lebih besar dan lampu lebih terang).';
         }
 
-        if (Str::contains($combined, ['biologi', 'sel', 'organel', 'mikroorganisme', 'ekosistem'])) {
-            return "Dalam **{$contextTitle}** (Biologi):\n"
-                ."- **Sel** adalah unit struktural dan fungsional terkecil makhluk hidup.\n"
-                ."- Bagian utama sel meliputi **membran sel** (pengatur keluar-masuk zat), **sitoplasma** (tempat organel), dan **nukleus** (pusat kendali genetik).\n\n"
-                .'Jika ada bagian materi di halaman ini yang ingin dirangkum atau dijelaskan lebih detail, tuliskan saja istilahnya!';
+        if (Str::contains($lower, ['sel', 'organel', 'nukleus', 'mitokondria', 'kloroplas', 'fotosintesis'])) {
+            return "**Penjelasan Biologi Sel:**\n"
+                ."- **Sel** adalah unit terkecil penyusun makhluk hidup.\n"
+                ."- **Nukleus** mengatur aktivitas sel & menyimpan DNA, **mitokondria** menghasilkan energi (ATP), dan **membran sel** mengatur keluar-masuk zat.\n"
+                .'- Sel tumbuhan memiliki **kloroplas** untuk fotosintesis dan **dinding sel**.';
         }
 
-        return $this->summarizeContext($contextTitle, $contextContent)
-            ."\n\nJika ada istilah atau bagian tertentu dari **{$contextTitle}** yang ingin diperjelas, ketikkan pertanyaannya di bawah.";
+        // 3. Free Wikipedia Bahasa Indonesia lookup for open-ended factual questions
+        $wikiAnswer = $this->searchWikipediaId($message);
+        if ($wikiAnswer !== null) {
+            return $wikiAnswer;
+        }
+
+        return "Saya belum menemukan jawaban spesifik untuk pertanyaan *\"{$message}\"* di mode offline.\n\n"
+            .'Anda bisa menanyakan hal seputar **Fisika, Kimia, Biologi, rumus, rangkuman materi, atau soal latihan**, atau tambahkan `GEMINI_API_KEY` di file `.env` untuk jawaban AI bebas yang lebih luas.';
+    }
+
+    private function searchWikipediaId(string $query): ?string
+    {
+        try {
+            $cleanQuery = trim((string) preg_replace('/^(siapa|apa itu|apa|jelaskan|mengapa|kenapa|bagaimana|sebutkan)\s+/iu', '', $query));
+            if ($cleanQuery === '') {
+                $cleanQuery = $query;
+            }
+
+            $search = Http::timeout(5)
+                ->withHeaders(['User-Agent' => 'VirtuLabs/1.0 (Educational Science App)'])
+                ->get('https://id.wikipedia.org/w/api.php', [
+                    'action' => 'query',
+                    'list' => 'search',
+                    'srsearch' => $cleanQuery,
+                    'srlimit' => 1,
+                    'format' => 'json',
+                ]);
+
+            if (! $search->successful()) {
+                return null;
+            }
+
+            $title = $search->json('query.search.0.title');
+            if (! is_string($title) || $title === '') {
+                return null;
+            }
+
+            $encodedTitle = rawurlencode(str_replace(' ', '_', $title));
+            $summary = Http::timeout(5)
+                ->withHeaders(['User-Agent' => 'VirtuLabs/1.0 (Educational Science App)'])
+                ->get("https://id.wikipedia.org/api/rest_v1/page/summary/{$encodedTitle}");
+
+            if (! $summary->successful()) {
+                return null;
+            }
+
+            $extract = $summary->json('extract');
+            if (! is_string($extract) || trim($extract) === '') {
+                return null;
+            }
+
+            return "**{$title}**\n".Str::limit(trim($extract), 520);
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     private function summarizeContext(string $contextTitle, string $contextContent): string

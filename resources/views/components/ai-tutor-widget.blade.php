@@ -1,6 +1,6 @@
 <div id="aiTutorWidget" class="vl-ai-widget">
     <!-- Chat Drawer -->
-    <section id="aiTutorDrawer" hidden aria-label="Asisten AI VirtuLabs" class="vl-ai-drawer">
+    <section id="aiTutorDrawer" aria-hidden="true" aria-label="Asisten AI VirtuLabs" class="vl-ai-drawer">
         <header class="flex items-center justify-between border-b border-[#cde0d9] px-4 py-3.5">
             <div class="flex items-center gap-2.5">
                 <span class="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#328876] to-[#23685a] text-sm font-extrabold text-white shadow-sm">
