@@ -50,10 +50,7 @@
             </article>
             <article class="vl-stat-card vl-reveal vl-delay-2">
                 <span class="vl-stat-icon sand">
-                    <svg viewBox="0 0 24 24" fill="none" class="size-6" aria-hidden="true">
-                        <path d="M12 6.2C10.2 4.8 7.5 4.4 4.5 5V18.5C7.5 17.9 10.2 18.3 12 19.7M12 6.2C13.8 4.8 16.5 4.4 19.5 5V18.5C16.5 17.9 13.8 18.3 12 19.7M12 6.2V19.7" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M7.2 9.2H9.8M7.2 12.2H9.8M14.2 9.2H16.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.7"/>
-                    </svg>
+                    <i class="vl-icon vl-icon-book" aria-hidden="true"></i>
                 </span>
                 <div>
                     <small>ALUR BELAJAR</small>
@@ -63,11 +60,7 @@
             </article>
             <article class="vl-stat-card vl-reveal vl-delay-3">
                 <span class="vl-stat-icon blue">
-                    <svg viewBox="0 0 24 24" fill="none" class="size-6" aria-hidden="true">
-                        <path d="M12 3.2L19.5 7.5V16.5L12 20.8L4.5 16.5V7.5L12 3.2Z" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/>
-                        <path d="M4.5 7.5L12 11.8L19.5 7.5M12 11.8V20.8" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="12" cy="11.8" r="1.6" fill="currentColor"/>
-                    </svg>
+                    <i class="vl-icon vl-icon-cube" aria-hidden="true"></i>
                 </span>
                 <div>
                     <small>WORKBENCH 3D</small>

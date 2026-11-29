@@ -66,7 +66,7 @@
                 </div>
                 <button type="submit" class="vl-button vl-button-primary vl-full mt-2 !py-3.5 !text-sm">
                     Buat akun siswa
-                    <svg viewBox="0 0 20 20" class="size-4" fill="none" aria-hidden="true"><path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <i class="vl-icon vl-icon-arrow-right" aria-hidden="true"></i>
                 </button>
             </form>
             <p class="mt-6 text-center text-sm text-slate-500">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-emerald-700 hover:text-emerald-800">Masuk</a></p>
