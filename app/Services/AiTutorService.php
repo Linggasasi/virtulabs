@@ -153,13 +153,28 @@ class AiTutorService
         return "Kamu adalah Asisten AI VirtuLabs, tutor sains berbahasa Indonesia yang ramah, ringkas, dan akurat untuk siswa SMP/SMA.\n"
             ."Topik/halaman yang sedang dipelajari siswa: {$contextTitle}.\n"
             .($snippet !== '' ? "Konteks materi di halaman:\n{$snippet}\n" : '')
-            .'Jawab pertanyaan pengguna secara langsung dalam bahasa Indonesia yang jelas, gunakan poin-poin rapi jika merangkum, jelaskan rumus secara sederhana, dan hubungkan dengan praktik laboratorium jika relevan.';
+            ."ATURAN BATASAN TOPIK (WAJIB DIPATUHI):\n"
+            ."- Kamu HANYA boleh menjawab pertanyaan seputar **Fisika, Kimia, dan Biologi** (termasuk materi, rumus, soal latihan, dan praktikum laboratorium VirtuLabs).\n"
+            ."- JANGAN menjawab atau membuatkan topik di luar Fisika, Kimia, dan Biologi, seperti pemrograman/coding (Python, JavaScript, HTML, CSS, PHP, SQL, Java, C++, dll.), pembuatan aplikasi/website, game, resep masakan, politik, ekonomi, sejarah umum, atau hiburan.\n"
+            ."- Jika pengguna meminta hal di luar Fisika, Kimia, dan Biologi (termasuk meminta dibuatkan kode program meskipun bertema sains), tolak dengan sopan dalam 1-2 kalimat dan arahkan pengguna untuk bertanya seputar Fisika, Kimia, atau Biologi.\n"
+            .'Jawab pertanyaan yang sesuai topik secara langsung dalam bahasa Indonesia yang jelas, gunakan poin-poin rapi jika merangkum, jelaskan rumus secara sederhana, dan hubungkan dengan praktik laboratorium jika relevan.';
     }
 
     private function generateLocalGroundedReply(string $message, string $contextTitle, string $contextContent): string
     {
         $lower = mb_strtolower(trim($message));
         $pageContext = mb_strtolower($contextTitle.' '.$contextContent);
+
+        $offTopicKeywords = [
+            'python', 'javascript', 'coding', 'koding', 'program', 'skrip', 'script',
+            'html', 'css', 'php', 'sql', 'laravel', 'react', 'java ', 'c++', 'golang',
+            'website', 'aplikasi', 'game', 'resep', 'masak', 'politik', 'sejarah',
+            'ekonomi', 'akuntansi', 'saham', 'kripto', 'crypto', 'lagu', 'film',
+        ];
+
+        if (Str::contains($lower, $offTopicKeywords)) {
+            return 'Maaf, saya adalah Asisten Belajar AI VirtuLabs yang hanya membahas topik seputar **Fisika, Kimia, dan Biologi**. Silakan ajukan pertanyaan mengenai materi, rumus, atau praktikum dari ketiga bidang sains tersebut ya!';
+        }
 
         // 1. Page-specific intents (summarize, quiz questions, formulas, practice tips)
         if (Str::contains($lower, ['rangkum', 'ringkas', 'kesimpulan', 'inti', 'poin'])) {
