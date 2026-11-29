@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import './ai-practice.js';
+import './module-assessments.js';
 
 (() => {
     const toast = (message) => {
@@ -9,13 +11,79 @@ import * as THREE from 'three';
         window.clearTimeout(toast.timer);
         toast.timer = window.setTimeout(() => node.classList.remove('is-visible'), 2800);
     };
+    window.addEventListener('virtulabs:toast', (event) => {
+        if (typeof event.detail?.message === 'string') toast(event.detail.message);
+    });
 
     const mobileMenu = document.getElementById('vlMobileMenu');
     const sidebar = document.getElementById('vlSidebar');
-    mobileMenu?.addEventListener('click', () => sidebar?.classList.toggle('is-open'));
+    const animateSidebar = () => {
+        if (!sidebar) {
+            return;
+        }
+
+        const navItems = [...sidebar.querySelectorAll('.vl-nav-link')];
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        navItems.forEach((item, index) => {
+            item.style.setProperty('--i', String(index));
+            item.style.setProperty('--orbit-angle', `${(index % 8) * 25}deg`);
+        });
+
+        if (navItems.length === 0) {
+            sidebar.classList.add('is-ready');
+
+            return;
+        }
+
+        requestAnimationFrame(() => sidebar.classList.add('is-animating'));
+
+        const staggerDuration = prefersReducedMotion ? 30 : 65;
+        const animationDuration = prefersReducedMotion ? 300 : 1050;
+        const totalDuration = animationDuration + ((navItems.length - 1) * staggerDuration);
+
+        window.setTimeout(() => {
+            sidebar.classList.remove('is-animating');
+            sidebar.classList.add('is-ready');
+        }, totalDuration);
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', animateSidebar, { once: true });
+    } else {
+        animateSidebar();
+    }
+
+    const setSidebarOpen = (isOpen) => {
+        sidebar?.classList.toggle('is-open', isOpen);
+        mobileMenu?.setAttribute('aria-expanded', String(isOpen));
+        mobileMenu?.setAttribute('aria-label', isOpen ? 'Tutup navigasi' : 'Buka navigasi');
+    };
+    mobileMenu?.addEventListener('click', () => setSidebarOpen(!sidebar?.classList.contains('is-open')));
     document.addEventListener('click', (event) => {
-        if (window.innerWidth <= 900 && sidebar?.classList.contains('is-open') && !sidebar.contains(event.target) && !mobileMenu?.contains(event.target)) sidebar.classList.remove('is-open');
+        if (window.innerWidth <= 900 && sidebar?.classList.contains('is-open') && !sidebar.contains(event.target) && !mobileMenu?.contains(event.target)) setSidebarOpen(false);
     });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && sidebar?.classList.contains('is-open')) {
+            setSidebarOpen(false);
+            mobileMenu?.focus();
+        }
+    });
+
+    const subjectCallDialog = document.getElementById('subject-video-call-dialog');
+    const openSubjectCallDialog = document.querySelector('[data-open-subject-call]');
+
+    if (subjectCallDialog instanceof HTMLDialogElement && openSubjectCallDialog instanceof HTMLButtonElement) {
+        openSubjectCallDialog.addEventListener('click', () => subjectCallDialog.showModal());
+        subjectCallDialog.querySelectorAll('[data-close-subject-call]').forEach((button) => {
+            button.addEventListener('click', () => subjectCallDialog.close());
+        });
+        subjectCallDialog.addEventListener('click', (event) => {
+            if (event.target === subjectCallDialog) {
+                subjectCallDialog.close();
+            }
+        });
+    }
 
     const labRoot = document.getElementById('virtulabLab');
     if (!labRoot) return;
@@ -23,11 +91,21 @@ import * as THREE from 'three';
     const slug = labRoot.dataset.lab;
     const tabButtons = [...document.querySelectorAll('[data-mode]')];
     const panels = [...document.querySelectorAll('[data-panel]')];
+    const isModeLocked = (mode) => mode === 'practice'
+        && document.querySelector('[data-module-assessments]')?.dataset.pretestAvailable === 'true'
+        && document.querySelector('[data-module-assessments]')?.dataset.pretestCompleted !== 'true';
     const switchMode = (mode) => {
+        if (isModeLocked(mode)) {
+            window.dispatchEvent(new CustomEvent('virtulabs:toast', {
+                detail: { message: 'Selesaikan pretest sebelum memulai simulasi.' },
+            }));
+            return;
+        }
         tabButtons.forEach((button) => {
             const active = button.dataset.mode === mode;
             button.classList.toggle('is-active', active);
             button.setAttribute('aria-selected', String(active));
+            button.tabIndex = active ? 0 : -1;
         });
         panels.forEach((panel) => {
             const active = panel.dataset.panel === mode;
@@ -37,8 +115,36 @@ import * as THREE from 'three';
         if (mode === 'practice') window.setTimeout(() => scene?.resize(), 80);
         document.querySelector('.vl-mode-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
-    tabButtons.forEach((button) => button.addEventListener('click', () => switchMode(button.dataset.mode)));
+    tabButtons.forEach((button, index) => {
+        button.addEventListener('click', () => {
+            if (button.getAttribute('aria-disabled') === 'true') {
+                switchMode(button.dataset.mode);
+                return;
+            }
+            switchMode(button.dataset.mode);
+        });
+        button.addEventListener('keydown', (event) => {
+            const availableTabs = tabButtons.filter((tab) => !isModeLocked(tab.dataset.mode));
+            const currentIndex = availableTabs.indexOf(button);
+            if (currentIndex === -1) {
+                event.preventDefault();
+                availableTabs[0]?.focus();
+                return;
+            }
+            let nextIndex = currentIndex;
+            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % availableTabs.length;
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + availableTabs.length) % availableTabs.length;
+            if (event.key === 'Home') nextIndex = 0;
+            if (event.key === 'End') nextIndex = availableTabs.length - 1;
+            if (nextIndex !== currentIndex && availableTabs[nextIndex]) {
+                event.preventDefault();
+                availableTabs[nextIndex].focus();
+                switchMode(availableTabs[nextIndex].dataset.mode);
+            }
+        });
+    });
     document.querySelector('[data-go-practice]')?.addEventListener('click', () => switchMode('practice'));
+    document.querySelector('[data-token-assessment-link]')?.addEventListener('click', () => switchMode('theory'));
 
     const resultGrid = document.getElementById('vlResultGrid');
     const resultState = document.getElementById('vlResultState');
@@ -78,7 +184,7 @@ import * as THREE from 'three';
         update();
     };
 
-    if (slug === 'physics') {
+    if (slug === 'mechanics-3d') {
         bindRange('physicsSpeed', 'physicsSpeedValue', (v) => `${v} m/s`);
         bindRange('physicsAngle', 'physicsAngleValue', (v) => `${v}°`);
         const updateScene = () => scene?.setPhysics?.({ speed: read('physicsSpeed'), angle: read('physicsAngle'), gravity: read('physicsGravity') });
@@ -95,6 +201,21 @@ import * as THREE from 'three';
                 { label: 'WAKTU TOTAL', value: `${time.toFixed(2)} s`, note: 'Waktu hingga proyektil kembali ke ketinggian awal.' },
             ], 'Simulasi selesai');
             toast('Peluncuran berhasil dijalankan. Amati lintasan 3D.');
+        });
+        document.getElementById('resetExperiment')?.addEventListener('click', () => {
+            document.getElementById('physicsSpeed').value = '18';
+            document.getElementById('physicsAngle').value = '45';
+            document.getElementById('physicsGravity').value = '9.81';
+            ['physicsSpeed', 'physicsAngle', 'physicsGravity'].forEach((id) => {
+                document.getElementById(id).dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            scene?.resetPhysics?.();
+            setResults([
+                { label: 'STATUS', value: 'Siap', note: 'Atur parameter untuk memulai.' },
+                { label: 'DATA', value: '—', note: 'Hasil akan muncul di sini.' },
+                { label: 'CATATAN', value: '0', note: 'Eksperimen dijalankan.' },
+            ], 'Percobaan direset');
+            toast('Parameter dan lintasan dikembalikan ke nilai awal.');
         });
         updateScene();
     }
@@ -140,7 +261,7 @@ import * as THREE from 'three';
         document.getElementById('runCircuit')?.addEventListener('click', (event) => {
             isOn = !isOn; update();
             const button = event.currentTarget;
-            button.innerHTML = isOn ? '<i class="vl-icon vl-icon-power"></i> Buka sakelar' : '<i class="vl-icon vl-icon-power"></i> Tutup sakelar';
+            button.innerHTML = isOn ? '<i class="vl-icon icon-[hugeicons--power]"></i> Buka sakelar' : '<i class="vl-icon icon-[hugeicons--power]"></i> Tutup sakelar';
             const r1 = read('resistorOne'); const r2 = read('resistorTwo'); const voltage = read('circuitVoltage');
             const total = circuitType === 'series' ? r1 + r2 : (r1 * r2) / (r1 + r2);
             const current = voltage / total; const power = voltage * current;
@@ -151,8 +272,85 @@ import * as THREE from 'three';
             ], isOn ? 'Sakelar tertutup · arus mengalir' : 'Sakelar terbuka');
             toast(isOn ? 'Sirkuit aktif. Amati aliran elektron dan lampu.' : 'Sirkuit dimatikan.');
         });
-        document.getElementById('resetExperiment')?.addEventListener('click', () => { isOn = false; update(); document.getElementById('runCircuit').innerHTML = '<i class="vl-icon vl-icon-power"></i> Tutup sakelar'; setResults([{label:'STATUS',value:'Terbuka',note:'Sakelar belum diaktifkan.'},{label:'ARUS',value:'0 A',note:'Tidak ada arus mengalir.'},{label:'DAYA',value:'0 W',note:'Sumber belum menyalurkan daya.'}], 'Rangkaian direset'); });
+        document.getElementById('resetExperiment')?.addEventListener('click', () => { isOn = false; update(); document.getElementById('runCircuit').innerHTML = '<i class="vl-icon icon-[hugeicons--power]"></i> Tutup sakelar'; setResults([{label:'STATUS',value:'Terbuka',note:'Sakelar belum diaktifkan.'},{label:'ARUS',value:'0 A',note:'Tidak ada arus mengalir.'},{label:'DAYA',value:'0 W',note:'Sumber belum menyalurkan daya.'}], 'Rangkaian direset'); });
         update();
+    }
+
+    if (document.getElementById('runExperiment')) {
+        if (slug === 'electromagnetism-3d') {
+            bindRange('experimentParameterA', 'experimentParameterAValue', (value) => `${value}%`);
+            bindRange('experimentParameterB', 'experimentParameterBValue', (value) => `${value}°`);
+        } else if (slug === 'optics-waves-3d') {
+            bindRange('experimentParameterA', 'experimentParameterAValue', (value) => `${value} cm`);
+            bindRange('experimentParameterB', 'experimentParameterBValue', (value) => `${value} cm`);
+        } else if (slug === 'astronomy-3d') {
+            bindRange('experimentParameterA', 'experimentParameterAValue', (value) => `${value}%`);
+            bindRange('experimentParameterB', 'experimentParameterBValue', (value) => `${value}°`);
+        } else if (slug === 'atomic-orbitals-3d') {
+            bindRange('experimentParameterA', 'experimentParameterAValue', (value) => `${value}`);
+            bindRange('experimentParameterB', 'experimentParameterBValue', (value) => `${value}`);
+        } else if (slug === 'molecular-geometry-3d') {
+            bindRange('experimentParameterA', 'experimentParameterAValue', (value) => `${value} PEI`);
+            bindRange('experimentParameterB', 'experimentParameterBValue', (value) => `${value} PEB`);
+        } else if (slug === 'organic-crystal-3d') {
+            bindRange('experimentParameterA', 'experimentParameterAValue', (value) => `${value}°`);
+            bindRange('experimentParameterB', 'experimentParameterBValue', (value) => `${value}`);
+        } else if (slug === 'kinetics-equilibrium-3d') {
+            bindRange('experimentParameterA', 'experimentParameterAValue', (value) => `${value} K`);
+            bindRange('experimentParameterB', 'experimentParameterBValue', (value) => `${value} M`);
+        } else if (slug === 'cell-molecular-3d') {
+            bindRange('experimentParameterA', 'experimentParameterAValue', (value) => `${value}%`);
+            bindRange('experimentParameterB', 'experimentParameterBValue', (value) => `${value}`);
+        } else if (slug === 'human-anatomy-3d') {
+            bindRange('experimentParameterA', 'experimentParameterAValue', (value) => `${value} bpm`);
+            bindRange('experimentParameterB', 'experimentParameterBValue', (value) => `${value}/min`);
+        } else if (slug === 'botany-ecology-3d') {
+            bindRange('experimentParameterA', 'experimentParameterAValue', (value) => `${value}%`);
+            bindRange('experimentParameterB', 'experimentParameterBValue', (value) => `${value}%`);
+        } else {
+            bindRange('experimentParameterA', 'experimentParameterAValue', (value) => `${value}%`);
+            bindRange('experimentParameterB', 'experimentParameterBValue', (value) => `${value}`);
+        }
+        const updateGenericScene = () => scene?.setGeneric?.({
+            parameterA: read('experimentParameterA'),
+            parameterB: read('experimentParameterB'),
+        });
+        ['experimentParameterA', 'experimentParameterB'].forEach((id) => {
+            document.getElementById(id)?.addEventListener('input', updateGenericScene);
+        });
+        document.getElementById('runExperiment')?.addEventListener('click', () => {
+            updateGenericScene();
+            setResults([
+                { label: 'VARIABEL UTAMA', value: `${read('experimentParameterA')}%`, note: 'Nilai parameter yang diamati.' },
+                { label: 'VARIABEL PENDUKUNG', value: `${read('experimentParameterB')}`, note: 'Nilai pendukung simulasi.' },
+                { label: 'STATUS', value: 'Berjalan', note: 'Amati perubahan pada model 3D.' },
+            ], 'Simulasi diperbarui');
+            toast('Parameter simulasi berhasil diterapkan.');
+        });
+        document.getElementById('resetExperiment')?.addEventListener('click', () => {
+            const defaults = {
+                'electromagnetism-3d': ['50', '45'],
+                'optics-waves-3d': ['50', '20'],
+                'astronomy-3d': ['50', '23'],
+                'atomic-orbitals-3d': ['10', '2'],
+                'molecular-geometry-3d': ['4', '0'],
+                'organic-crystal-3d': ['50', '2'],
+                'kinetics-equilibrium-3d': ['300', '1'],
+                'cell-molecular-3d': ['50', '2'],
+                'human-anatomy-3d': ['70', '12'],
+                'botany-ecology-3d': ['50', '50'],
+            };
+            const [parameterA, parameterB] = defaults[slug] || ['50', '10'];
+            document.getElementById('experimentParameterA').value = parameterA;
+            document.getElementById('experimentParameterB').value = parameterB;
+            ['experimentParameterA', 'experimentParameterB'].forEach((id) => document.getElementById(id).dispatchEvent(new Event('input', { bubbles: true })));
+            setResults([
+                { label: 'STATUS', value: 'Siap', note: 'Atur parameter untuk memulai.' },
+                { label: 'DATA', value: '—', note: 'Hasil akan muncul di sini.' },
+                { label: 'CATATAN', value: '0', note: 'Eksperimen dijalankan.' },
+            ], 'Percobaan direset');
+            toast('Variabel simulasi dikembalikan ke nilai awal.');
+        });
     }
 
     document.querySelectorAll('[data-camera]').forEach((button) => button.addEventListener('click', () => scene?.cameraAction?.(button.dataset.camera)));
@@ -176,6 +374,7 @@ import * as THREE from 'three';
 })();
 
 function createLabScene(container, type, callbacks) {
+    type = type === 'mechanics-3d' ? 'physics' : type;
     const width = Math.max(container.clientWidth, 320);
     const height = Math.max(container.clientHeight, 300);
     const scene = new THREE.Scene();
@@ -294,6 +493,92 @@ function createLabScene(container, type, callbacks) {
         for(let i=0;i<12;i++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:'#b5e5d1'}));dot.visible=false;scene.add(dot);state.electronDots.push(dot);}
     }
 
+    if (!['physics', 'chemistry', 'electrical'].includes(type)) {
+        state.specialized = [];
+        const specializedMaterial = (color, emissive = '#000000') => new THREE.MeshStandardMaterial({
+            color,
+            emissive,
+            emissiveIntensity: emissive === '#000000' ? 0.15 : 0.5,
+            roughness: .38,
+            metalness: .12,
+        });
+
+        const addSpecialObject = (geometry, position, color, name, emissive) => {
+            const mesh = new THREE.Mesh(geometry, specializedMaterial(color, emissive));
+            mesh.position.set(...position);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.userData.objectName = name;
+            interactive.push(mesh);
+            state.specialized.push(mesh);
+            scene.add(mesh);
+            return mesh;
+        };
+
+        if (type === 'electromagnetism-3d') {
+            const wire = addSpecialObject(new THREE.TorusGeometry(.55, .05, 12, 32), [0, 1.8, 0], '#5e8790', 'Kawat berarus');
+            for (let i = 0; i < 5; i += 1) {
+                const ring = addSpecialObject(new THREE.TorusGeometry(.8 + i * .22, .018, 8, 48), [0, 1.8, 0], '#91bdc2', `Garis medan ${i + 1}`);
+                ring.rotation.x = Math.PI / 2;
+            }
+            addSpecialObject(new THREE.SphereGeometry(.12, 20, 16), [1.4, 2.1, .2], '#dda95e', 'Muatan heliks');
+        } else if (type === 'optics-waves-3d') {
+            addSpecialObject(new THREE.CylinderGeometry(.08, .8, .18, 32), [-1.2, 1.6, 0], '#86b4bd', 'Lensa');
+            addSpecialObject(new THREE.CylinderGeometry(.08, .8, .18, 32), [1.2, 1.6, 0], '#86b4bd', 'Cermin lengkung');
+            for (let i = 0; i < 7; i += 1) {
+                addSpecialObject(new THREE.BoxGeometry(.04, 1.7 - i * .12, .04), [-.5 + i * .18, 1.6, .8], i % 2 ? '#d6a65e' : '#eef2dd', `Berat sinar ${i + 1}`);
+            }
+        } else if (type === 'astronomy-3d') {
+            addSpecialObject(new THREE.SphereGeometry(.55, 32, 24), [0, 1.7, 0], '#efc873', 'Matahari');
+            addSpecialObject(new THREE.SphereGeometry(.24, 24, 18), [1.5, 1.7, 0], '#6d9ab1', 'Bumi');
+            addSpecialObject(new THREE.SphereGeometry(.11, 20, 14), [2.1, 1.7, 0], '#edf0de', 'Bulan');
+            const orbit = addSpecialObject(new THREE.TorusGeometry(1.55, .018, 8, 64), [0, 1.7, 0], '#afc6c2', 'Lintasan orbit');
+            orbit.rotation.x = Math.PI / 2;
+        } else if (type === 'atomic-orbitals-3d') {
+            addSpecialObject(new THREE.SphereGeometry(.25, 24, 18), [0, 1.8, 0], '#7e91b6', 'Inti atom');
+            for (const [radius, rotation] of [[.8, 0], [1.05, Math.PI / 3], [1.3, Math.PI / 2]]) {
+                const orbital = addSpecialObject(new THREE.TorusGeometry(radius, .025, 8, 64), [0, 1.8, 0], '#9dadd0', 'Orbital atom');
+                orbital.rotation.set(rotation, rotation * .35, rotation);
+            }
+        } else if (type === 'molecular-geometry-3d') {
+            addSpecialObject(new THREE.SphereGeometry(.34, 24, 18), [0, 1.8, 0], '#688c83', 'Atom pusat');
+            for (let i = 0; i < 4; i += 1) {
+                const angle = i * Math.PI / 2;
+                const atom = addSpecialObject(new THREE.SphereGeometry(.17, 20, 14), [Math.cos(angle) * 1.15, 1.8 + Math.sin(angle) * .55, Math.sin(angle) * 1.15], '#d1b56f', `Atom ikatan ${i + 1}`);
+                const bond = addSpecialObject(new THREE.CylinderGeometry(.035, .035, 1.15, 14), [(atom.position.x) / 2, 1.8 + Math.sin(angle) * .27, atom.position.z / 2], '#91aaa1', `Ikatan ${i + 1}`);
+                bond.lookAt(atom.position);
+            }
+        } else if (type === 'organic-crystal-3d') {
+            for (let x = -1; x <= 1; x += 1) {
+                for (let z = -1; z <= 1; z += 1) {
+                    addSpecialObject(new THREE.BoxGeometry(.34, .34, .34), [x * .75, 1.55 + (x + z) * .08, z * .75], '#91a68a', 'Atom sel satuan');
+                }
+            }
+            addSpecialObject(new THREE.TorusKnotGeometry(.48, .08, 64, 10, 2, 3), [-1.8, 1.8, .2], '#c49d64', 'Konformer sikloheksana');
+        } else if (type === 'kinetics-equilibrium-3d') {
+            for (let i = 0; i < 18; i += 1) {
+                const angle = i * 2.399;
+                addSpecialObject(new THREE.SphereGeometry(.08, 12, 8), [Math.cos(angle) * (0.3 + i % 4 * .2), 1.25 + (i % 5) * .25, Math.sin(angle) * (0.3 + i % 3 * .22)], i % 2 ? '#d39c63' : '#729e98', `Partikel ${i + 1}`);
+            }
+            addSpecialObject(new THREE.CylinderGeometry(.05, .05, 2.2, 12), [0, 1.8, 1], '#c49e62', 'Ambang energi aktivasi');
+        } else if (type === 'cell-molecular-3d') {
+            addSpecialObject(new THREE.SphereGeometry(1.05, 32, 24), [0, 1.8, 0], '#9fc4aa', 'Membran sel', '#7ea68e');
+            addSpecialObject(new THREE.SphereGeometry(.38, 24, 18), [.2, 1.9, .3], '#7d91a9', 'Nukleus');
+            addSpecialObject(new THREE.TorusGeometry(.58, .045, 10, 48), [-.1, 1.7, .8], '#c79c68', 'Heliks DNA');
+        } else if (type === 'human-anatomy-3d') {
+            addSpecialObject(new THREE.SphereGeometry(.32, 24, 18), [-.45, 1.65, 0], '#b78b91', 'Alveolus kiri');
+            addSpecialObject(new THREE.SphereGeometry(.32, 24, 18), [.45, 1.65, 0], '#b78b91', 'Alveolus kanan');
+            addSpecialObject(new THREE.SphereGeometry(.38, 24, 18), [0, 2.15, .1], '#ad666b', 'Jantung');
+            addSpecialObject(new THREE.CylinderGeometry(.055, .055, 2.1, 12), [0, 1.45, .2], '#9a5862', 'Aliran sirkulasi');
+        } else if (type === 'botany-ecology-3d') {
+            addSpecialObject(new THREE.SphereGeometry(.9, 24, 12), [0, 1.7, 0], '#7ca66b', 'Sayatan daun');
+            addSpecialObject(new THREE.BoxGeometry(.08, 1.55, .08), [0, 1.7, .05], '#d1b273', 'Berkas xilem');
+            for (let i = -2; i <= 2; i += 1) {
+                addSpecialObject(new THREE.TorusGeometry(.18, .025, 8, 24), [i * .32, 1.7, .92], '#d6e1bb', `Stomata ${i + 3}`);
+            }
+        }
+    }
+
     // A few small scene details make the room feel occupied without heavy assets.
     for (const x of [-3.1, 3.0]) { const stool = new THREE.Group(); stool.position.set(x,0,-2.25); addOn(stool,new THREE.CylinderGeometry(.38,.38,.12,28),mat('#7d9d91'),[0,.68,0]); addOn(stool,new THREE.CylinderGeometry(.06,.07,.68,16),darkMetal,[0,.32,0]); scene.add(stool); }
     const grid = new THREE.GridHelper(14, 28, '#c2d4ca', '#d0ddd5'); grid.position.y=.002; grid.material.transparent=true; grid.material.opacity=.27; scene.add(grid);
@@ -362,10 +647,18 @@ function createLabScene(container, type, callbacks) {
         cameraAction(action){if(action==='reset'){theta=Math.atan2(6.5,8.5);phi=1.02;radius=11.8;}if(action==='zoom-in')radius-=1;if(action==='zoom-out')radius+=1;updateCamera();},
         setPhysics(params){if(type!=='physics')return;const rad=params.angle*Math.PI/180;state.physicsRails?.forEach((rail)=>{rail.rotation.z=-rad;});state.projectile.position.set(-.95,1.97,0);const pts=[];const time=2*params.speed*Math.sin(rad)/params.gravity;for(let i=0;i<=45;i++){const t=time*i/45;pts.push(new THREE.Vector3(-.95+params.speed*Math.cos(rad)*t*.33,1.97+(params.speed*Math.sin(rad)*t-.5*params.gravity*t*t)*.33,0));}state.trajectory.geometry.dispose();state.trajectory.geometry=new THREE.BufferGeometry().setFromPoints(pts);state.trajectory.visible=true;},
         animateProjectile(params){if(type!=='physics')return;this.setPhysics(params);state.projectile.position.set(-.95,1.97,0);projectileAnimation={...params,start:clock.getElapsedTime()};},
+        resetPhysics(){if(type!=='physics')return;projectileAnimation=null;state.projectile.position.set(-.95,1.97,0);state.trajectory.visible=false;},
         setChemistryMaterials(params){if(type!=='chemistry')return;state.beakerLiquid.scale.y=params.vinegar?Math.max(.6,params.volume/35):.01;state.beakerLiquid.visible=params.vinegar;state.beakerLiquid.material.color.set(params.vinegar?'#9bcbd4':'#d8ece7');},
         runChemistry(){if(type!=='chemistry')return;state.reaction=true;reactionStart=clock.getElapsedTime();state.beakerLiquid.material.color.set('#d5e8dc');},
         resetChemistry(){if(type!=='chemistry')return;state.reaction=false;state.beakerLiquid.visible=false;state.beakerLiquid.scale.y=1;state.bubbles.forEach(b=>b.visible=false);},
         setCircuit(params){if(type!=='electrical')return;state.switchOn=params.on;state.lampMaterial.emissive.set(params.on?'#f6d46c':'#000000');state.lampMaterial.emissiveIntensity=params.on?2.6:.1;state.lampMaterial.color.set(params.on?'#fff2c1':'#e5dfc3');},
+        setGeneric(params){
+            if(!state.specialized)return;
+            state.specialized.forEach((mesh,index)=>{
+                mesh.rotation.y=params.parameterA*Math.PI/180*(index%3?0.28:0.12);
+                mesh.scale.setScalar(THREE.MathUtils.clamp(.75+params.parameterB/45,0.75,1.2));
+            });
+        },
     };
 }
 

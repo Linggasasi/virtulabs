@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -30,6 +31,31 @@ class User extends Authenticatable
     public function quizResults(): HasMany
     {
         return $this->hasMany(QuizResult::class);
+    }
+
+    public function startedSubjectVideoSessions(): HasMany
+    {
+        return $this->hasMany(SubjectVideoSession::class, 'started_by');
+    }
+
+    public function practiceSessions(): HasMany
+    {
+        return $this->hasMany(PracticeSession::class);
+    }
+
+    public function assessmentAttempts(): HasMany
+    {
+        return $this->hasMany(StudentAssessmentAttempt::class);
+    }
+
+    public function aiTokenWallet(): HasOne
+    {
+        return $this->hasOne(UserAiToken::class);
+    }
+
+    public function aiTokenTransactions(): HasMany
+    {
+        return $this->hasMany(AiTokenTransaction::class);
     }
 
     /**

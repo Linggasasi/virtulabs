@@ -21,7 +21,7 @@
                     <h2 class="font-semibold text-slate-950">Daftar eksperimen</h2>
                     <p class="mt-1 text-xs text-slate-500">{{ number_format($experiments->total()) }} eksperimen tersimpan</p>
                 </div>
-                <a href="{{ route('admin.materials.index') }}" class="text-sm font-semibold text-blue-700 hover:text-blue-800">Lihat materi →</a>
+                <a href="{{ route('admin.materials.index') }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-blue-700 hover:text-blue-800">Lihat materi <i class="vl-icon icon-[hugeicons--arrow-right-01]" aria-hidden="true"></i></a>
             </div>
 
             @if ($experiments->isEmpty())

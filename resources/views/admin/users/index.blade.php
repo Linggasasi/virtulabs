@@ -10,7 +10,7 @@
                 <h1 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Kelola pengguna</h1>
                 <p class="mt-2 text-sm text-slate-600">Periksa akun terdaftar dan atur role sesuai tanggung jawabnya.</p>
             </div>
-            <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-emerald-700"><span aria-hidden="true">←</span> Kembali ke ringkasan</a>
+            <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-emerald-700"><i class="vl-icon icon-[hugeicons--arrow-left-01]" aria-hidden="true"></i> Kembali ke ringkasan</a>
         </div>
 
         @if ($errors->any())

@@ -8,4 +8,62 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-vl-bg: #f5f8ff;
+    --color-vl-surface: #ffffff;
+    --color-vl-surface-soft: #eaf1ff;
+    --color-vl-ink: #17233d;
+    --color-vl-muted: #71809b;
+    --color-vl-primary: #5267f2;
+    --color-vl-primary-dark: #3548c8;
+    --color-vl-cyan: #35c6e8;
+    --color-vl-violet: #9a78f5;
+    --color-vl-lime: #b7e66b;
+    --color-vl-orange: #ffb45f;
+    --color-vl-danger: #e65d72;
+    --color-vl-border: #e2e9f5;
+
+    --color-slate-950: #17233d;
+    --color-slate-900: #17233d;
+    --color-slate-800: #263656;
+    --color-slate-700: #394967;
+    --color-slate-600: #52617c;
+    --color-slate-500: #5e6e89;
+    --color-slate-400: #66758f;
+    --color-slate-300: #cbd5e6;
+    --color-slate-200: #e2e9f5;
+    --color-slate-100: #edf2fb;
+    --color-slate-50: #f5f8ff;
+
+    --color-blue-800: #3548c8;
+    --color-blue-700: #5267f2;
+    --color-blue-500: #687bf6;
+    --color-blue-300: #aab5fb;
+    --color-blue-200: #c9d0ff;
+    --color-blue-100: #e1e6ff;
+    --color-blue-50: #f0f2ff;
+
+    --color-emerald-800: #3548c8;
+    --color-emerald-700: #5267f2;
+    --color-emerald-600: #5267f2;
+    --color-emerald-500: #687bf6;
+    --color-emerald-200: #c9d0ff;
+    --color-emerald-100: #e1e6ff;
+    --color-emerald-50: #f0f2ff;
+
+    --color-violet-700: #7855d6;
+    --color-violet-50: #f3efff;
+    --color-amber-700: #a96721;
+    --color-amber-900: #754516;
+    --color-amber-200: #f4d5a9;
+    --color-amber-50: #fff5e8;
+    --color-rose-800: #a93c50;
+    --color-rose-700: #c64b60;
+    --color-rose-200: #f4c8d0;
+    --color-rose-50: #fff0f2;
+    --color-cyan-700: #1687a5;
+    --color-cyan-50: #e9faff;
+}
+
+@plugin '@iconify/tailwind4' {
+    scale: 1.15;
 }

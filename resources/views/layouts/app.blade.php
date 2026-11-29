@@ -8,13 +8,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/css/virtulab.css', 'resources/js/virtulab.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/css/virtulab.css', 'resources/css/design-system.css', 'resources/js/virtulab.js'])
 </head>
 <body class="vl-body antialiased">
     <div class="vl-app-shell">
         <aside class="vl-sidebar" id="vlSidebar">
             <a class="vl-brand" href="{{ route('home') }}">
-                <span class="vl-brand-mark"><i class="vl-icon vl-icon-flask"></i></span>
+                <span class="vl-brand-mark"><i class="vl-icon icon-[hugeicons--flask-conical]"></i></span>
                 <span><strong>VirtuLabs</strong><small>INTERACTIVE SCIENCE LAB</small></span>
             </a>
 
@@ -22,15 +22,15 @@
             <nav class="vl-nav" aria-label="Navigasi utama">
                 <a href="{{ auth()->check() ? route('dashboard') : route('home') }}"
                     class="vl-nav-link {{ request()->routeIs('dashboard', 'student.dashboard', 'admin.dashboard') ? 'is-active' : '' }}">
-                    <i class="vl-icon vl-icon-grid"></i><span>Ringkasan</span>
+                    <i class="vl-icon icon-[hugeicons--grid]"></i><span>Ringkasan</span>
                 </a>
 
                 @foreach ($navigationLaboratories as $navigationLaboratory)
                     @php
                         $navIcon = match ($navigationLaboratory->slug) {
-                            'fisika' => 'vl-icon-atom',
-                            'kimia' => 'vl-icon-flask',
-                            default => 'vl-icon-lab',
+                            'fisika' => 'icon-[hugeicons--atom-01]',
+                            'kimia' => 'icon-[hugeicons--flask-conical]',
+                            default => 'icon-[hugeicons--microscope]',
                         };
                         $isCurrentLab = request()->routeIs('laboratories.show')
                             && request()->route('laboratory')?->slug === $navigationLaboratory->slug;
@@ -43,10 +43,15 @@
                 @endforeach
 
                 @auth
+                    <a href="{{ route('video-call.general') }}"
+                        class="vl-nav-link {{ request()->routeIs('video-call.general') ? 'is-active' : '' }}">
+                        <i class="vl-icon icon-[hugeicons--video-01]"></i><span>Video Call Regular</span>
+                    </a>
+
                     @if (auth()->user()->role === \App\UserRole::Administrator)
                         <a href="{{ route('admin.users.index') }}"
                             class="vl-nav-link {{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}">
-                            <i class="vl-icon vl-icon-sliders"></i><span>Kelola Pengguna</span>
+                            <i class="vl-icon icon-[hugeicons--sliders-horizontal]"></i><span>Kelola Pengguna</span>
                         </a>
                     @endif
                 @endauth
@@ -56,20 +61,41 @@
             <nav class="vl-nav" aria-label="Simulasi 3D Interaktif">
                 <a href="{{ route('virtulab.index') }}"
                     class="vl-nav-link {{ request()->routeIs('virtulab.index') ? 'is-active' : '' }}">
-                    <i class="vl-icon vl-icon-book"></i><span>Katalog Lab 3D</span>
+                    <i class="vl-icon icon-[hugeicons--book-01]"></i><span>Katalog Lab 3D</span>
                 </a>
-                <a href="{{ route('virtulab.lab', 'physics') }}"
-                    class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'physics' ? 'is-active' : '' }}">
-                    <i class="vl-icon vl-icon-atom"></i><span>Gerak Parabola</span>
-                </a>
-                <a href="{{ route('virtulab.lab', 'chemistry') }}"
-                    class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'chemistry' ? 'is-active' : '' }}">
-                    <i class="vl-icon vl-icon-flask"></i><span>Reaksi Asam–Basa</span>
-                </a>
-                <a href="{{ route('virtulab.lab', 'electrical') }}"
-                    class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'electrical' ? 'is-active' : '' }}">
-                    <i class="vl-icon vl-icon-bolt"></i><span>Rangkaian Listrik</span>
-                </a>
+                @foreach([
+                    'mechanics-3d' => 'Mekanika & Gerak',
+                    'electromagnetism-3d' => 'Listrik & Magnet',
+                    'optics-waves-3d' => 'Gelombang & Optik',
+                    'astronomy-3d' => 'Tata Surya & Astrofisika',
+                    'atomic-orbitals-3d' => 'Struktur Atom & Sistem Periodik',
+                    'molecular-geometry-3d' => 'Ikatan & Geometri Molekul',
+                    'organic-crystal-3d' => 'Kimia Organik & Kristalografi',
+                    'kinetics-equilibrium-3d' => 'Kinetika & Kesetimbangan Kimia',
+                    'cell-molecular-3d' => 'Biologi Sel & Molekuler',
+                    'human-anatomy-3d' => 'Anatomi & Fisiologi Manusia',
+                    'botany-ecology-3d' => 'Botani & Ekologi',
+                ] as $moduleSlug => $moduleName)
+                    @php
+                        $moduleIcon = match ($moduleSlug) {
+                            'mechanics-3d' => 'rocket-01',
+                            'electromagnetism-3d' => 'magnet-01',
+                            'optics-waves-3d' => 'glasses',
+                            'astronomy-3d' => 'globe-02',
+                            'atomic-orbitals-3d' => 'atom-01',
+                            'molecular-geometry-3d' => 'molecules',
+                            'organic-crystal-3d' => 'diamond-01',
+                            'kinetics-equilibrium-3d' => 'flask-conical',
+                            'cell-molecular-3d' => 'dna-01',
+                            'human-anatomy-3d' => 'heart-check',
+                            'botany-ecology-3d' => 'leaf-01',
+                        };
+                    @endphp
+                    <a href="{{ route('virtulab.lab', $moduleSlug) }}"
+                        class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === $moduleSlug ? 'is-active' : '' }}">
+                        <i class="vl-icon icon-[hugeicons--{{ $moduleIcon }}]"></i><span>{{ $moduleName }}</span>
+                    </a>
+                @endforeach
             </nav>
 
             <div class="vl-sidebar-bottom">
@@ -104,8 +130,8 @@
 
         <main class="vl-main">
             <header class="vl-topbar">
-                <button class="vl-mobile-menu" id="vlMobileMenu" type="button" aria-label="Buka navigasi">
-                    <i class="vl-icon vl-icon-menu"></i>
+                <button class="vl-mobile-menu" id="vlMobileMenu" type="button" aria-label="Buka navigasi" aria-controls="vlSidebar" aria-expanded="false">
+                    <i class="vl-icon icon-[hugeicons--menu-01]"></i>
                 </button>
                 <div class="vl-breadcrumb">
                     <a href="{{ auth()->check() ? route('dashboard') : route('home') }}">Workspace</a>
@@ -115,7 +141,7 @@
                 <div class="vl-topbar-actions">
                     <span class="vl-online"><span></span> LAB ONLINE</span>
                     <a href="{{ route('virtulab.index') }}" class="hidden rounded-xl border border-[#dce8e1] bg-[#edf6f0] px-3 py-2 text-xs font-bold text-[#347d6d] transition hover:bg-[#dff0e6] sm:inline-flex sm:items-center sm:gap-1.5">
-                        <i class="vl-icon vl-icon-lab"></i> Ruang 3D
+                        <i class="vl-icon icon-[hugeicons--microscope]"></i> Ruang 3D
                     </a>
                 </div>
             </header>
@@ -133,5 +159,6 @@
     </div>
 
     <div class="vl-toast" id="vlToast" role="status" aria-live="polite"></div>
+    @stack('scripts')
 </body>
 </html>

@@ -4,17 +4,15 @@
 
 @section('content')
     @php
-        $simSlug = match ($experiment->laboratory->slug) {
-            'fisika' => 'physics',
-            'kimia' => 'chemistry',
-            default => null,
-        };
+        $simSlug = in_array($experiment->simulation_type, \App\Services\VirtuLabCatalog::MODULE_SLUGS, true)
+            ? $experiment->simulation_type
+            : null;
     @endphp
 
     <div class="vl-lab-heading">
         <div>
             <a class="vl-back-link" href="{{ route('laboratories.show', $experiment->laboratory->slug) }}">
-                <i class="vl-icon vl-icon-arrow-left"></i> {{ $experiment->laboratory->name }}
+                <i class="vl-icon icon-[hugeicons--arrow-left-01]"></i> {{ $experiment->laboratory->name }}
             </a>
             <div class="vl-eyebrow"><span class="vl-eyebrow-line"></span>PANDUAN EKSPERIMEN · {{ strtoupper($experiment->laboratory->slug) }}</div>
             <h1>{{ $experiment->title }}</h1>
@@ -31,7 +29,7 @@
 
             @if ($experiment->objectives)
                 <div class="vl-objective-box">
-                    <span class="vl-objective-icon"><i class="vl-icon vl-icon-target"></i></span>
+                    <span class="vl-objective-icon"><i class="vl-icon icon-[hugeicons--target-01]"></i></span>
                     <div>
                         <strong>Tujuan eksperimen</strong>
                         <p class="whitespace-pre-line">{{ $experiment->objectives }}</p>
@@ -56,25 +54,25 @@
             @if ($experiment->material)
                 <div class="vl-formula-card">
                     <div class="vl-aside-heading">
-                        <span class="vl-aside-icon"><i class="vl-icon vl-icon-book"></i></span>
+                        <span class="vl-aside-icon"><i class="vl-icon icon-[hugeicons--book-01]"></i></span>
                         <span><strong>Materi pendukung</strong><small>Referensi teori</small></span>
                     </div>
                     <div class="vl-formula-row">
                         <small>Pelajari konsep sebelum praktik</small>
                         <a href="{{ route('materials.show', $experiment->material) }}" class="vl-arrow-link mt-1">
-                            Baca materi: {{ $experiment->material->title }} <i class="vl-icon vl-icon-arrow"></i>
+                            Baca materi: {{ $experiment->material->title }} <i class="vl-icon icon-[hugeicons--arrow-right-01]"></i>
                         </a>
                     </div>
                 </div>
             @endif
 
             <div class="vl-info-card">
-                <i class="vl-icon vl-icon-lab"></i>
+                <i class="vl-icon icon-[hugeicons--microscope]"></i>
                 <div>
                     <strong>Simulasi 3D Interaktif</strong>
                     <p>Coba langsung ruang praktik virtual 3D untuk mengamati eksperimen secara visual.</p>
                     <a href="{{ $simSlug ? route('virtulab.lab', $simSlug) : route('virtulab.index') }}" class="vl-button vl-button-primary vl-full">
-                        Buka ruang praktik 3D <i class="vl-icon vl-icon-arrow-right"></i>
+                        Buka ruang praktik 3D <i class="vl-icon icon-[hugeicons--arrow-right-01]"></i>
                     </a>
                 </div>
             </div>

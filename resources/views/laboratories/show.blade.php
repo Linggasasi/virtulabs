@@ -6,11 +6,21 @@
     @php
         $simLinks = match ($laboratory->slug) {
             'fisika' => [
-                ['slug' => 'physics', 'label' => 'Simulasi 3D Gerak Parabola'],
-                ['slug' => 'electrical', 'label' => 'Simulasi 3D Rangkaian Listrik'],
+                ['slug' => 'mechanics-3d', 'label' => 'Mekanika & Gerak'],
+                ['slug' => 'electromagnetism-3d', 'label' => 'Listrik & Magnet'],
+                ['slug' => 'optics-waves-3d', 'label' => 'Gelombang & Optik'],
+                ['slug' => 'astronomy-3d', 'label' => 'Tata Surya & Astrofisika'],
             ],
             'kimia' => [
-                ['slug' => 'chemistry', 'label' => 'Simulasi 3D Reaksi Asam–Basa'],
+                ['slug' => 'atomic-orbitals-3d', 'label' => 'Struktur Atom & Sistem Periodik'],
+                ['slug' => 'molecular-geometry-3d', 'label' => 'Ikatan & Geometri Molekul'],
+                ['slug' => 'organic-crystal-3d', 'label' => 'Kimia Organik & Kristalografi'],
+                ['slug' => 'kinetics-equilibrium-3d', 'label' => 'Kinetika & Kesetimbangan Kimia'],
+            ],
+            'biologi' => [
+                ['slug' => 'cell-molecular-3d', 'label' => 'Biologi Sel & Molekuler'],
+                ['slug' => 'human-anatomy-3d', 'label' => 'Anatomi & Fisiologi Manusia'],
+                ['slug' => 'botany-ecology-3d', 'label' => 'Botani & Ekologi'],
             ],
             default => [],
         };
@@ -19,18 +29,31 @@
     <div class="vl-lab-heading">
         <div>
             <a class="vl-back-link" href="{{ auth()->check() ? route('dashboard') : route('home') }}">
-                <i class="vl-icon vl-icon-arrow-left"></i> {{ auth()->check() ? 'Kembali ke ringkasan' : 'Kembali ke beranda' }}
+                <i class="vl-icon icon-[hugeicons--arrow-left-01]"></i> {{ auth()->check() ? 'Kembali ke ringkasan' : 'Kembali ke beranda' }}
             </a>
             <div class="vl-eyebrow"><span class="vl-eyebrow-line"></span>{{ strtoupper($laboratory->slug) }} LABORATORY</div>
             <h1>{{ $laboratory->name }}</h1>
             <p class="vl-lead">{{ $laboratory->description }}</p>
         </div>
         <div class="vl-lab-meta">
-            <span><i class="vl-icon vl-icon-book"></i>{{ $laboratory->materials_count }} materi</span>
-            <span><i class="vl-icon vl-icon-lab"></i>{{ $laboratory->experiments_count }} eksperimen</span>
-            <span><i class="vl-icon vl-icon-chart"></i>{{ $laboratory->quizzes_count }} kuis</span>
+            <span><i class="vl-icon icon-[hugeicons--book-01]"></i>{{ $laboratory->materials_count }} materi</span>
+            <span><i class="vl-icon icon-[hugeicons--microscope]"></i>{{ $laboratory->experiments_count }} eksperimen</span>
+            <span><i class="vl-icon icon-[hugeicons--chart-01]"></i>{{ $laboratory->quizzes_count }} kuis</span>
         </div>
     </div>
+
+    @auth
+    <section class="mb-7 flex flex-col gap-4 rounded-[19px] border border-[#dce9e1] bg-[#e8f1eb] p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <div class="vl-eyebrow">RUANG DISKUSI</div>
+            <h2 class="mt-1.5 text-lg font-bold text-[#18343a]">Video call {{ str_replace('Laboratorium ', '', $laboratory->name) }}</h2>
+            <p class="mt-1 text-xs leading-relaxed text-[#526e68]">Diskusikan materi dan eksperimen bersama di ruang video laboratorium ini.</p>
+        </div>
+        <a href="{{ route('laboratories.video-call', $laboratory->slug) }}" class="vl-button vl-button-primary shrink-0">
+            <i class="vl-icon icon-[hugeicons--video-01]"></i> Gabung video call
+        </a>
+    </section>
+    @endauth
 
     @if (count($simLinks) > 0)
         <div class="mb-7 rounded-[19px] border border-[#dce9e1] bg-[#e8f1eb] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
@@ -42,7 +65,7 @@
             <div class="mt-4 flex flex-wrap gap-2.5 sm:mt-0 sm:shrink-0">
                 @foreach ($simLinks as $sim)
                     <a href="{{ route('virtulab.lab', $sim['slug']) }}" class="vl-button vl-button-primary">
-                        <i class="vl-icon vl-icon-lab"></i> {{ $sim['label'] }}
+                        <i class="vl-icon icon-[hugeicons--microscope]"></i> {{ $sim['label'] }}
                     </a>
                 @endforeach
             </div>
@@ -62,7 +85,7 @@
 
                 @if ($materials->isEmpty())
                     <div class="mt-5 rounded-2xl border border-dashed border-[#ccdad3] bg-[#fafcfb] px-5 py-10 text-center">
-                        <span class="mx-auto flex size-11 items-center justify-center rounded-2xl bg-white text-[#7d9294] shadow-sm">∅</span>
+                        <span class="mx-auto flex size-11 items-center justify-center rounded-2xl bg-white text-[#7d9294] shadow-sm"><i class="vl-icon icon-[hugeicons--book-01]" aria-hidden="true"></i></span>
                         <p class="mt-3 text-sm font-semibold text-[#18343a]">Materi belum tersedia</p>
                         <p class="mt-1 text-xs text-[#859795]">Materi resmi akan tampil di sini setelah ditambahkan administrator.</p>
                     </div>
@@ -78,7 +101,7 @@
                                     </div>
                                 </div>
                                 <a href="{{ route('materials.show', $material) }}" class="vl-arrow-link shrink-0">
-                                    Mulai belajar <i class="vl-icon vl-icon-arrow"></i>
+                                    Mulai belajar <i class="vl-icon icon-[hugeicons--arrow-right-01]"></i>
                                 </a>
                             </article>
                         @endforeach
@@ -115,7 +138,7 @@
                                     @endif
                                 </div>
                                 <a href="{{ route('experiments.show', $experiment) }}" class="vl-button vl-button-primary shrink-0">
-                                    Mulai eksperimen <i class="vl-icon vl-icon-arrow-right"></i>
+                                    Mulai eksperimen <i class="vl-icon icon-[hugeicons--arrow-right-01]"></i>
                                 </a>
                             </article>
                         @endforeach
@@ -130,7 +153,7 @@
         <aside class="vl-theory-aside">
             <div class="vl-formula-card">
                 <div class="vl-aside-heading">
-                    <span class="vl-aside-icon"><i class="vl-icon vl-icon-chart"></i></span>
+                    <span class="vl-aside-icon"><i class="vl-icon icon-[hugeicons--chart-01]"></i></span>
                     <span><strong>Ringkasan bidang</strong><small>Statistik dari database</small></span>
                 </div>
                 <div class="vl-formula-row"><small>Materi tersedia</small><strong>{{ number_format($laboratory->materials_count) }} modul</strong></div>
@@ -139,12 +162,12 @@
             </div>
 
             <div class="vl-info-card">
-                <i class="vl-icon vl-icon-lightbulb"></i>
+                <i class="vl-icon icon-[hugeicons--lightbulb]"></i>
                 <div>
                     <strong>Eksplorasi 3D Interaktif</strong>
                     <p>Ingin langsung mencoba simulasi 3D interaktif? Buka katalog ruang praktik 3D kami.</p>
                     <a href="{{ route('virtulab.index') }}" class="vl-button vl-button-outline vl-full">
-                        Buka katalog 3D <i class="vl-icon vl-icon-arrow-right"></i>
+                        Buka katalog 3D <i class="vl-icon icon-[hugeicons--arrow-right-01]"></i>
                     </a>
                 </div>
             </div>

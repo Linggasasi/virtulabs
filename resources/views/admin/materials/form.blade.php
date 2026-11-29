@@ -4,7 +4,7 @@
 
 @section('admin-content')
     <section class="mx-auto max-w-3xl">
-        <a href="{{ route('admin.materials.index') }}" class="text-sm font-semibold text-slate-500 hover:text-blue-700">← Kembali ke materi</a>
+        <a href="{{ route('admin.materials.index') }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-500 hover:text-blue-700"><i class="vl-icon icon-[hugeicons--arrow-left-01]" aria-hidden="true"></i> Kembali ke materi</a>
         <div class="mt-5">
             <p class="text-sm font-semibold text-blue-700">Konten pembelajaran</p>
             <h1 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">{{ $material ? 'Ubah materi' : 'Tambah materi' }}</h1>

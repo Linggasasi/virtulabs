@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Contracts\AiPracticeProvider;
 use App\Models\Laboratory;
+use App\Services\OpenAiCompatibleProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -18,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(AiPracticeProvider::class, OpenAiCompatibleProvider::class);
     }
 
     /**
@@ -32,6 +34,12 @@ class AppServiceProvider extends ServiceProvider
             );
 
             return Limit::perMinute(5)->by($key);
+        });
+
+        RateLimiter::for('ai-practice', function (Request $request): Limit {
+            $userId = $request->user()?->getAuthIdentifier() ?? 'guest';
+
+            return Limit::perMinute(5)->by('ai-practice:'.$userId.':'.$request->ip());
         });
 
         ViewFacade::composer('layouts.app', function (View $view): void {

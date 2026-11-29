@@ -3,8 +3,8 @@
 @section('title', 'Masuk')
 
 @section('content')
-    <main class="mx-auto grid min-h-[calc(100vh-10rem)] max-w-6xl items-center gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_0.85fr]">
-        <section class="hidden lg:block">
+    <main class="vl-auth-page mx-auto grid min-h-[calc(100vh-10rem)] max-w-6xl items-center gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_0.85fr]">
+        <section class="vl-auth-intro hidden lg:block">
             <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-emerald-800">
                 <span class="size-1.5 rounded-full bg-emerald-500"></span>
                 Ruang belajar sains
@@ -23,7 +23,7 @@
             </div>
         </section>
 
-        <section class="mx-auto w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl shadow-slate-900/[0.04] sm:p-9">
+        <section class="vl-auth-card mx-auto w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl shadow-slate-900/[0.04] sm:p-9">
             <div class="mb-8">
                 <p class="text-sm font-semibold text-emerald-700">Selamat datang kembali</p>
                 <h2 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Masuk ke akun</h2>
@@ -63,7 +63,7 @@
                 </label>
                 <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/20">
                     Masuk
-                    <svg viewBox="0 0 20 20" class="size-4" fill="none" aria-hidden="true"><path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <i class="vl-icon icon-[hugeicons--arrow-right-01]" aria-hidden="true"></i>
                 </button>
             </form>
             <p class="mt-7 text-center text-sm text-slate-500">Belum punya akun? <a href="{{ route('register') }}" class="font-semibold text-emerald-700 hover:text-emerald-800">Daftar sebagai siswa</a></p>

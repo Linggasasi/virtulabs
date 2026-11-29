@@ -15,10 +15,10 @@
                     </p>
                     <div class="mt-7 flex flex-wrap items-center gap-3">
                         <a href="{{ route('register') }}" class="vl-button vl-button-primary">
-                            Mulai belajar <i class="vl-icon vl-icon-arrow-right"></i>
+                            Mulai belajar <i class="vl-icon icon-[hugeicons--arrow-right-01]"></i>
                         </a>
                         <a href="{{ route('virtulab.index') }}" class="vl-button vl-button-outline">
-                            <i class="vl-icon vl-icon-lab"></i> Coba Simulasi 3D
+                            <i class="vl-icon icon-[hugeicons--microscope]"></i> Coba Simulasi 3D
                         </a>
                         <a href="#laboratorium" class="vl-button vl-button-soft">
                             Jelajahi laboratorium
@@ -29,7 +29,7 @@
                 <div class="vl-welcome-art hidden sm:grid" aria-hidden="true">
                     <div class="vl-orbit orbit-one"></div>
                     <div class="vl-orbit orbit-two"></div>
-                    <div class="vl-art-core"><i class="vl-icon vl-icon-atom"></i></div>
+                    <div class="vl-art-core"><i class="vl-icon icon-[hugeicons--atom-01]"></i></div>
                     <span class="vl-art-dot dot-a"></span>
                     <span class="vl-art-dot dot-b"></span>
                 </div>
@@ -38,15 +38,15 @@
 
         <section class="vl-stat-grid" aria-label="Keunggulan VirtuLabs">
             <article class="vl-stat-card">
-                <span class="vl-stat-icon mint"><i class="vl-icon vl-icon-flask"></i></span>
+                <span class="vl-stat-icon mint"><i class="vl-icon icon-[hugeicons--flask-conical]"></i></span>
                 <div>
                     <small>LABORATORIUM</small>
-                    <strong>{{ str_pad((string) max($laboratories->count(), 3), 2, '0', STR_PAD_LEFT) }}</strong>
-                    <span>Bidang Fisika, Kimia &amp; Biologi</span>
+                    <strong>{{ str_pad((string) $laboratories->count(), 2, '0', STR_PAD_LEFT) }}</strong>
+                    <span>Bidang sains dalam katalog</span>
                 </div>
             </article>
             <article class="vl-stat-card">
-                <span class="vl-stat-icon sand"><i class="vl-icon vl-icon-book"></i></span>
+                <span class="vl-stat-icon sand"><i class="vl-icon icon-[hugeicons--book-01]"></i></span>
                 <div>
                     <small>ALUR BELAJAR</small>
                     <strong>2 Mode</strong>
@@ -54,7 +54,7 @@
                 </div>
             </article>
             <article class="vl-stat-card">
-                <span class="vl-stat-icon blue"><i class="vl-icon vl-icon-chart"></i></span>
+                <span class="vl-stat-icon blue"><i class="vl-icon icon-[hugeicons--chart-01]"></i></span>
                 <div>
                     <small>WORKBENCH 3D</small>
                     <strong>Real-time</strong>
@@ -77,21 +77,21 @@
                 @forelse ($laboratories as $laboratory)
                     @php
                         $visualKey = match ($laboratory->slug) {
-                            'fisika' => 'physics',
-                            'kimia' => 'chemistry',
-                            default => 'electrical',
+                            'fisika' => 'mechanics-3d',
+                            'kimia' => 'atomic-orbitals-3d',
+                            default => 'botany-ecology-3d',
                         };
                         $subjectLabel = str_replace('Laboratorium ', '', $laboratory->name);
                     @endphp
                     <article class="vl-lab-card lab-{{ $visualKey }}">
                         <div class="vl-lab-card-top">
                             <span class="vl-subject-pill">{{ $subjectLabel }}</span>
-                            <span class="vl-card-duration"><i class="vl-icon vl-icon-signal"></i>Interaktif</span>
+                            <span class="vl-card-duration"><i class="vl-icon icon-[hugeicons--signal]"></i>Interaktif</span>
                         </div>
                         <div class="vl-lab-illustration illustration-{{ $visualKey }}" aria-hidden="true">
-                            @if ($visualKey === 'physics')
+                            @if ($visualKey === 'mechanics-3d')
                                 <div class="physics-platform"></div><div class="physics-launcher"></div><div class="physics-ball"></div><div class="physics-target"></div>
-                            @elseif ($visualKey === 'chemistry')
+                            @elseif ($visualKey === 'atomic-orbitals-3d')
                                 <div class="chem-bottle bottle-left"><span></span></div><div class="chem-beaker"><span></span></div><div class="chem-bottle bottle-right"><span></span></div>
                             @else
                                 <div class="circuit-board"><span class="circuit-line"></span><span class="circuit-resistor r-one"></span><span class="circuit-resistor r-two"></span><span class="circuit-bulb"></span></div>
@@ -102,9 +102,9 @@
                             <h3>{{ $laboratory->name }}</h3>
                             <p>{{ $laboratory->description }}</p>
                             <div class="vl-card-footer">
-                                <span class="vl-level"><i class="vl-icon vl-icon-book"></i>Materi &amp; Praktik</span>
+                                <span class="vl-level"><i class="vl-icon icon-[hugeicons--book-01]"></i>Materi &amp; Praktik</span>
                                 <a href="{{ route('laboratories.show', $laboratory->slug) }}" class="vl-arrow-link">
-                                    Lihat lab <i class="vl-icon vl-icon-arrow"></i>
+                                    Lihat lab <i class="vl-icon icon-[hugeicons--arrow-right-01]"></i>
                                 </a>
                             </div>
                         </div>
@@ -129,13 +129,13 @@
                     <strong>Pelajari teori</strong>
                     <small>Pahami konsep, rumus, dan tujuan eksperimen.</small>
                 </div>
-                <i class="vl-icon vl-icon-arrow-right"></i>
+                <i class="vl-icon icon-[hugeicons--arrow-right-01]"></i>
                 <div class="vl-flow-step">
                     <span>02</span>
                     <strong>Lakukan praktik</strong>
                     <small>Atur alat dan parameter dalam ruang 3D virtual.</small>
                 </div>
-                <i class="vl-icon vl-icon-arrow-right"></i>
+                <i class="vl-icon icon-[hugeicons--arrow-right-01]"></i>
                 <div class="vl-flow-step">
                     <span>03</span>
                     <strong>Amati hasil</strong>

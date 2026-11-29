@@ -1,0 +1,1635 @@
+:root {
+    --vl-bg: #f5f8ff;
+    --vl-surface: #ffffff;
+    --vl-surface-soft: #eaf1ff;
+    --vl-ink: #17233d;
+    --vl-ink-soft: #394967;
+    --vl-muted: #5e6e89;
+    --vl-primary: #5267f2;
+    --vl-primary-dark: #3548c8;
+    --vl-cyan: #35c6e8;
+    --vl-violet: #9a78f5;
+    --vl-lime: #b7e66b;
+    --vl-orange: #ffb45f;
+    --vl-danger: #e65d72;
+    --vl-border: #e2e9f5;
+    --vl-shadow-card: 0 3px 8px rgba(39, 62, 112, 0.05), 0 14px 30px rgba(39, 62, 112, 0.08);
+    --vl-shadow-raised: 0 5px 0 rgba(50, 70, 140, 0.12), 0 12px 24px rgba(39, 62, 112, 0.12);
+    --vl-shadow-pressed: inset 0 3px 7px rgba(30, 48, 100, 0.12);
+    --vl-focus-ring: 0 0 0 4px rgba(82, 103, 242, 0.18);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body.vl-body {
+    min-width: 320px;
+    margin: 0;
+    background: var(--vl-bg);
+    color: var(--vl-ink);
+    font-family: 'DM Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+body.vl-body :where(h1, h2, h3, h4) {
+    color: var(--vl-ink);
+    font-family: 'Manrope', 'DM Sans', ui-sans-serif, sans-serif;
+    letter-spacing: -0.035em;
+}
+
+body.vl-body :where(button, input, select, textarea) {
+    font: inherit;
+}
+
+body.vl-body :where(a, button, input, select, textarea) {
+    -webkit-tap-highlight-color: transparent;
+}
+
+body.vl-body :where(a, button):focus-visible,
+body.vl-body :where(input, select, textarea):focus-visible {
+    outline: 3px solid rgba(82, 103, 242, 0.52);
+    outline-offset: 3px;
+}
+
+body.vl-body :where(input, select, textarea) {
+    border-color: var(--vl-border);
+    border-radius: 13px;
+}
+
+body.vl-body :where(input:not([type='checkbox'], [type='radio']), select, textarea) {
+    min-height: 46px;
+    background-color: var(--vl-surface);
+    color: var(--vl-ink);
+}
+
+body.vl-body :where(input, select, textarea)::placeholder {
+    color: #66758f;
+}
+
+body.vl-body :where(input, select, textarea):focus {
+    border-color: var(--vl-primary);
+    box-shadow: var(--vl-focus-ring);
+}
+
+body.vl-body .vl-icon::before {
+    content: none;
+}
+
+.vl-app-shell {
+    background: var(--vl-bg);
+}
+
+.vl-sidebar {
+    width: 264px;
+    height: 100vh;
+    max-height: 100dvh;
+    overflow: hidden;
+    padding: 26px 19px 18px;
+    background: linear-gradient(160deg, #17233d 0%, #202f50 100%);
+    box-shadow: 12px 0 40px rgba(26, 42, 78, 0.08);
+}
+
+.vl-sidebar.is-animating .vl-nav-link {
+    opacity: 0;
+    transform-origin: center center;
+    animation: atomicSidebarOrbit 1.05s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(var(--i, 0) * 65ms);
+    will-change: transform, opacity;
+}
+
+.vl-sidebar.is-ready .vl-nav-link {
+    opacity: 1;
+    transform: none;
+    transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+    will-change: auto;
+}
+
+.vl-sidebar.is-ready .vl-nav-link:hover {
+    transform: translateX(3px);
+}
+
+@keyframes atomicSidebarOrbit {
+    0% {
+        opacity: 0;
+        transform: translate(40px, 80px) rotate(-240deg) scale(0.2);
+    }
+
+    45% {
+        opacity: 1;
+        transform: rotate(calc(-120deg + var(--orbit-angle, 0deg))) translateX(55px)
+            rotate(calc(120deg - var(--orbit-angle, 0deg))) scale(1.08);
+    }
+
+    75% {
+        transform: translate(0, -6px) rotate(4deg) scale(1.02);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+}
+
+@keyframes atomicSidebarFade {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vl-sidebar.is-animating .vl-nav-link {
+        animation-name: atomicSidebarFade;
+        animation-duration: 300ms !important;
+        animation-timing-function: ease-out;
+        animation-delay: calc(var(--i, 0) * 30ms);
+    }
+
+    .vl-sidebar.is-ready .vl-nav-link {
+        transition: none;
+    }
+
+    .vl-sidebar.is-ready .vl-nav-link:hover {
+        transform: none;
+    }
+}
+
+.vl-brand {
+    margin: 0 8px 40px;
+}
+
+.vl-brand-mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 15px;
+    background: var(--vl-primary);
+    color: #fff;
+    box-shadow: 0 7px 16px rgba(11, 24, 77, 0.28);
+}
+
+.vl-brand small {
+    color: #bbc7ee;
+}
+
+.vl-public-brand-mark {
+    background: var(--vl-primary);
+    color: #fff;
+    box-shadow: 0 7px 16px rgba(82, 103, 242, 0.18);
+}
+
+.vl-nav-label {
+    color: #a9b6db;
+}
+
+.vl-nav-link {
+    min-height: 44px;
+    border-radius: 13px;
+}
+
+.vl-sidebar > .vl-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-content: start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(188, 228, 214, 0.35) transparent;
+}
+
+.vl-sidebar > .vl-brand,
+.vl-sidebar > .vl-nav-label,
+.vl-sidebar > .vl-sidebar-bottom {
+    flex-shrink: 0;
+    color: #d3dcf4;
+}
+
+.vl-lab-illustration > span { position:absolute; display:block; }
+.illustration-mechanics-3d { background:linear-gradient(135deg,#dff3ee,#a9cfc2); }
+.illustration-mechanics-3d .ill-rail { left:12%;bottom:31%;width:76%;height:8px;border-radius:8px;background:#5f8178;transform:rotate(-18deg); }
+.illustration-mechanics-3d .ill-projectile { right:18%;top:23%;width:22px;height:22px;border-radius:50%;background:#eef5ef;box-shadow:0 5px 10px #55786e55; }
+.illustration-mechanics-3d .ill-vector { left:38%;top:42%;width:54px;height:3px;background:#477668;transform:rotate(-28deg); }
+.illustration-mechanics-3d .ill-ramp { left:16%;bottom:19%;width:64%;height:10px;background:#789b8e;clip-path:polygon(0 100%,100% 100%,100% 0); }
+.illustration-electromagnetism-3d { background:linear-gradient(135deg,#e1edf1,#b0ccd3); }
+.illustration-electromagnetism-3d .ill-wire { left:48%;top:18%;width:9px;height:64%;border-radius:12px;background:#4f7880;transform:rotate(8deg); }
+.illustration-electromagnetism-3d .ill-field { width:82px;height:38px;border:3px solid #6f9da5;border-radius:50%;left:31%; }
+.illustration-electromagnetism-3d .ill-field-a { top:29%; }.illustration-electromagnetism-3d .ill-field-b { top:48%; }
+.illustration-electromagnetism-3d .ill-particle { right:23%;top:30%;width:14px;height:14px;border-radius:50%;background:#e8b56d; }
+.illustration-optics-waves-3d { background:linear-gradient(135deg,#edf1e8,#bbcddd); }
+.illustration-optics-waves-3d .ill-lens { left:47%;top:18%;width:22px;height:64%;border:4px solid #739eaa;border-radius:50%; }
+.illustration-optics-waves-3d .ill-ray { left:10%;width:78%;height:3px;background:#dbb36e; }
+.illustration-optics-waves-3d .ray-a { top:38%;transform:rotate(8deg); }.illustration-optics-waves-3d .ray-b { top:66%;transform:rotate(-8deg); }
+.illustration-optics-waves-3d .ill-fringe { right:8%;top:29%;width:18px;height:48%;background:repeating-linear-gradient(180deg,#fff 0 5px,#718faa 5px 8px);opacity:.7; }
+.illustration-astronomy-3d { background:radial-gradient(circle,#d7e8ea,#6f91a0); }
+.illustration-astronomy-3d .ill-orbit { left:14%;top:24%;width:72%;height:52%;border:2px solid #eaf3ef99;border-radius:50%;transform:rotate(-12deg); }
+.illustration-astronomy-3d .ill-sun { left:44%;top:39%;width:38px;height:38px;border-radius:50%;background:#f0c875;box-shadow:0 0 18px #fff1b4; }
+.illustration-astronomy-3d .ill-earth { left:20%;top:48%;width:22px;height:22px;border-radius:50%;background:#6d9eb2; }
+.illustration-astronomy-3d .ill-moon { right:18%;top:32%;width:13px;height:13px;border-radius:50%;background:#edf1e8; }
+.illustration-astronomy-3d .ill-shadow { right:12%;bottom:18%;width:54px;height:24px;border-radius:100% 0 0 100%;background:#526f7e66;transform:rotate(-18deg); }
+.illustration-atomic-orbitals-3d { background:linear-gradient(135deg,#e7edf8,#bbc8df); }
+.illustration-atomic-orbitals-3d .ill-nucleus { left:46%;top:42%;width:24px;height:24px;border-radius:50%;background:#7186ad; }
+.illustration-atomic-orbitals-3d .ill-orbital { left:23%;top:22%;width:54%;height:56%;border:3px solid #91a3c5;border-radius:50%; }
+.illustration-atomic-orbitals-3d .orbital-s { transform:scaleY(.55); }.illustration-atomic-orbitals-3d .orbital-p { transform:rotate(55deg) scaleY(.45); }
+.illustration-atomic-orbitals-3d .ill-electron { right:29%;top:31%;width:10px;height:10px;border-radius:50%;background:#e6cf83; }
+.illustration-molecular-geometry-3d { background:linear-gradient(135deg,#edf2ef,#bdd0c8); }
+.illustration-molecular-geometry-3d .ill-molecule-center { left:43%;top:38%;width:30px;height:30px;border-radius:50%;background:#698c83; }
+.illustration-molecular-geometry-3d .ill-bond { width:58px;height:6px;background:#92aaa1;transform-origin:left; }
+.illustration-molecular-geometry-3d .bond-a { left:47%;top:44%;transform:rotate(-35deg); }.illustration-molecular-geometry-3d .bond-b { left:47%;top:49%;transform:rotate(38deg); }.illustration-molecular-geometry-3d .bond-c { left:47%;top:47%;transform:rotate(178deg); }
+.illustration-molecular-geometry-3d .ill-lone-pair { right:19%;top:25%;width:24px;height:24px;border-radius:50%;border:4px dotted #b9a36f; }
+.illustration-organic-crystal-3d { background:linear-gradient(135deg,#eee9df,#cbd3c2); }
+.illustration-organic-crystal-3d .ill-chair { left:10%;bottom:24%;width:45%;height:45%;border:5px solid #8b9e83;clip-path:polygon(0 35%,30% 0,72% 14%,100% 55%,70% 100%,25% 82%); }
+.illustration-organic-crystal-3d .ill-lattice { right:12%;top:20%;width:70px;height:70px;background:linear-gradient(90deg,transparent 45%,#73929a 46% 54%,transparent 55%),linear-gradient(transparent 45%,#73929a 46% 54%,transparent 55%);transform:rotate(45deg); }
+.illustration-organic-crystal-3d .ill-mirror { left:53%;top:16%;width:4px;height:66%;background:#b4c6c0; }
+.illustration-kinetics-equilibrium-3d { background:linear-gradient(135deg,#edf0df,#cbdcb8); }
+.illustration-kinetics-equilibrium-3d .ill-vessel { left:23%;bottom:16%;width:54%;height:62%;border:4px solid #829b78;border-radius:12px 12px 28px 28px; }
+.illustration-kinetics-equilibrium-3d .ill-particle { width:12px;height:12px;border-radius:50%; }.illustration-kinetics-equilibrium-3d .p-a { left:34%;top:43%;background:#d79e69;box-shadow:38px 22px #79a5a0,-8px 52px #79a5a0; }.illustration-kinetics-equilibrium-3d .p-b { right:29%;top:34%;background:#79a5a0; }
+.illustration-kinetics-equilibrium-3d .ill-curve { right:7%;bottom:19%;width:28%;height:34%;border-top:3px solid #c79f61;border-radius:50%;transform:rotate(-18deg); }
+.illustration-cell-molecular-3d { background:linear-gradient(135deg,#dff0e7,#99c3b1); }
+.illustration-cell-molecular-3d .ill-cell { left:24%;top:19%;width:58%;height:62%;border:4px solid #6e9d88;border-radius:50%; }
+.illustration-cell-molecular-3d .ill-organelle { left:38%;top:38%;width:38px;height:22px;border-radius:50%;background:#dfb46f; }
+.illustration-cell-molecular-3d .ill-dna { right:25%;top:29%;width:10px;height:66px;border-left:3px solid #617f9a;border-right:3px solid #617f9a;border-radius:50%;transform:rotate(28deg); }
+.illustration-human-anatomy-3d { background:linear-gradient(135deg,#f2e9e4,#cfb3ad); }
+.illustration-human-anatomy-3d .ill-heart { left:42%;top:34%;width:31px;height:31px;background:#bd7073;transform:rotate(45deg);border-radius:7px 7px 12px 7px; }
+.illustration-human-anatomy-3d .ill-lungs { left:24%;top:24%;width:52%;height:56%;border-left:16px solid #b9cbc1;border-right:16px solid #b9cbc1;border-radius:50%; }
+.illustration-human-anatomy-3d .ill-bloodflow { left:49%;bottom:12%;width:3px;height:58%;background:#a84f61; }
+.illustration-botany-ecology-3d { background:linear-gradient(135deg,#e7efcf,#aacb8c); }
+.illustration-botany-ecology-3d .ill-leaf { left:20%;top:22%;width:61%;height:55%;background:#74a56d;border-radius:100% 8% 100% 8%;transform:rotate(-18deg); }
+.illustration-botany-ecology-3d .ill-stomata { left:44%;top:43%;width:28px;height:12px;border:3px solid #d8e4b7;border-radius:50%; }
+.illustration-botany-ecology-3d .ill-cycle { right:10%;bottom:12%;width:44px;height:44px;border:3px dashed #7e9d66;border-radius:50%; }
+
+.vl-lab-illustration .ill-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transition: transform 420ms cubic-bezier(.2,.75,.25,1), filter 420ms ease;
+}
+
+.vl-lab-card:hover .vl-lab-illustration .ill-svg {
+    transform: scale(1.035) translateY(-2px);
+    filter: drop-shadow(0 10px 12px rgba(44, 82, 73, .10));
+}
+
+.ill-projectile-svg,
+.ill-charge,
+.ill-earth-svg,
+.ill-moon-svg,
+.ill-electron-svg,
+.ill-particle {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.ill-projectile-svg { animation: illFloat 2.8s ease-in-out infinite; }
+.ill-charge { animation: illHelix 3.6s ease-in-out infinite; }
+.ill-earth-svg { animation: illOrbitEarth 8s linear infinite; transform-origin: 150px 88px; }
+.ill-moon-svg { animation: illMoonPhase 5.2s ease-in-out infinite; }
+.ill-electron-svg { animation: illPulse 2.4s ease-in-out infinite; }
+.ill-magnetic-rings { animation: illRingPulse 3s ease-in-out infinite; transform-origin: center; }
+.ill-optics-rays { animation: illRayShift 3.4s ease-in-out infinite; }
+.ill-fringes { animation: illFringeShift 3.8s ease-in-out infinite; }
+.ill-orbital-svg { animation: illOrbitalSpin 9s linear infinite; transform-origin: center; }
+.ill-molecule-svg { animation: illMoleculeTilt 5s ease-in-out infinite; transform-origin: center; }
+.ill-lone-lobe { animation: illLonePulse 2.6s ease-in-out infinite; transform-origin: center; }
+.ill-chair-svg { transition: transform 420ms ease; transform-origin: center; }
+.ill-crystal-svg { transition: transform 420ms ease; }
+.vl-lab-card:hover .ill-chair-svg { transform: translateX(-4px) rotate(-2deg); }
+.vl-lab-card:hover .ill-crystal-svg { transform: translateX(4px) scale(1.04); }
+.ill-reactants { animation: illParticleShake 3.2s ease-in-out infinite; }
+.ill-collision { animation: illCollision 2.2s ease-in-out infinite; transform-origin: center; }
+.ill-exploded-cell { animation: illExploded 4.6s ease-in-out infinite; transform-origin: center; }
+.ill-dna-svg { animation: illDnaPulse 3.8s ease-in-out infinite; transform-origin: center; }
+.ill-heart-svg { animation: illHeartbeat 1.8s ease-in-out infinite; transform-origin: center; }
+.ill-circulation { animation: illBloodFlow 2.4s ease-in-out infinite; }
+.ill-alveoli { animation: illAlveoli 2.8s ease-in-out infinite; transform-origin: center; }
+.ill-stomata-svg { animation: illStomata 3.6s ease-in-out infinite; transform-origin: center; }
+.ill-cycle-svg { animation: illCycleSpin 10s linear infinite; transform-origin: center; }
+
+@keyframes illFloat { 50% { transform: translateY(-7px) translateX(5px); } }
+@keyframes illHelix { 50% { transform: translateY(-7px) translateX(-6px); } }
+@keyframes illOrbitEarth { to { transform: rotate(360deg); } }
+@keyframes illMoonPhase { 50% { transform: translateY(-4px) translateX(3px); opacity:.78; } }
+@keyframes illPulse { 50% { opacity:.55; transform: scale(.82); } }
+@keyframes illRingPulse { 50% { transform: scale(1.04); opacity:.72; } }
+@keyframes illRayShift { 50% { transform: translateX(4px); } }
+@keyframes illFringeShift { 50% { transform: translateX(-4px); } }
+@keyframes illOrbitalSpin { to { transform: rotate(360deg); } }
+@keyframes illMoleculeTilt { 50% { transform: perspective(300px) rotateY(8deg) rotateZ(2deg); } }
+@keyframes illLonePulse { 50% { opacity:.58; transform: scale(.88); } }
+@keyframes illParticleShake { 50% { transform: translate(4px,-3px); } }
+@keyframes illCollision { 50% { transform: scale(.72); opacity:.45; } }
+@keyframes illExploded { 50% { transform: translate(-4px,-2px) scale(1.025); } }
+@keyframes illDnaPulse { 50% { transform: scale(.96) translateX(3px); } }
+@keyframes illHeartbeat { 12%,28%,44% { transform: scale(1.08); } 20%,36%,52%,100% { transform: scale(1); } }
+@keyframes illBloodFlow { 50% { opacity:.45; stroke-dasharray: 3 5; } }
+@keyframes illAlveoli { 50% { transform: scale(1.12); } }
+@keyframes illStomata { 50% { transform: scaleX(.72); } }
+@keyframes illCycleSpin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .vl-lab-illustration .ill-svg,
+    .ill-projectile-svg,
+    .ill-charge,
+    .ill-earth-svg,
+    .ill-moon-svg,
+    .ill-electron-svg,
+    .ill-magnetic-rings,
+    .ill-optics-rays,
+    .ill-fringes,
+    .ill-orbital-svg,
+    .ill-molecule-svg,
+    .ill-lone-lobe,
+    .ill-reactants,
+    .ill-collision,
+    .ill-exploded-cell,
+    .ill-dna-svg,
+    .ill-heart-svg,
+    .ill-circulation,
+    .ill-alveoli,
+    .ill-stomata-svg,
+    .ill-cycle-svg {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+.vl-nav-link.is-active {
+    background: rgba(149, 164, 255, 0.18);
+    color: #fff;
+    box-shadow: inset 3px 0 var(--vl-cyan);
+}
+
+.vl-nav-link:focus-visible,
+.vl-sidebar :where(a, button):focus-visible {
+    outline-color: #9aa8ff;
+}
+
+.vl-sidebar-note {
+    border-color: rgba(220, 229, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.vl-note-dot {
+    background: var(--vl-lime);
+    box-shadow: 0 0 0 4px rgba(183, 230, 107, 0.18);
+}
+
+.vl-sidebar-note p,
+.vl-user-mini small {
+    color: #b6c2df;
+}
+
+.vl-avatar {
+    background: #3548c8;
+    color: #fff;
+}
+
+.vl-main {
+    min-width: 0;
+    margin-left: 264px;
+}
+
+.vl-topbar {
+    height: 72px;
+    padding: 0 32px;
+    border-color: var(--vl-border);
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 1px 0 rgba(39, 62, 112, 0.02);
+    backdrop-filter: blur(16px);
+}
+
+.vl-breadcrumb strong {
+    color: var(--vl-ink);
+}
+
+.vl-content {
+    max-width: 1560px;
+    padding: 32px clamp(18px, 3vw, 42px) 60px;
+}
+
+.vl-online {
+    background: #edf6df;
+    color: #557a23;
+}
+
+.vl-online span,
+.vl-practice-status i,
+.vl-scene-live-dot {
+    background: #78a936;
+    box-shadow: 0 0 0 4px rgba(120, 169, 54, 0.16);
+}
+
+.vl-mobile-menu,
+.vl-help-button,
+.vl-scene-tools button {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--vl-border);
+    border-radius: 13px;
+    background: var(--vl-surface);
+    color: var(--vl-ink-soft);
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.vl-mobile-menu:hover,
+.vl-help-button:hover,
+.vl-scene-tools button:hover {
+    background: var(--vl-surface-soft);
+    color: var(--vl-primary);
+}
+
+.vl-welcome-row h1,
+.vl-lab-heading h1 {
+    color: var(--vl-ink);
+}
+
+.vl-welcome-row h1 span,
+.vl-arrow-link,
+.vl-button-primary {
+    color: var(--vl-primary);
+}
+
+.vl-welcome-row h1 span {
+    color: var(--vl-primary);
+}
+
+.vl-eyebrow,
+.vl-content-kicker {
+    color: #5f70cb;
+}
+
+.vl-eyebrow-line {
+    background: var(--vl-cyan);
+}
+
+.vl-lead,
+.vl-section-heading p,
+.vl-how-copy p {
+    color: var(--vl-muted);
+}
+
+.vl-welcome-art {
+    border-radius: 30px;
+    background:
+        radial-gradient(circle at 22% 25%, rgba(53, 198, 232, 0.2), transparent 30%),
+        radial-gradient(circle at 78% 72%, rgba(154, 120, 245, 0.18), transparent 34%);
+}
+
+.vl-art-core {
+    background: linear-gradient(145deg, #dde4ff, #bac5ff);
+    color: var(--vl-primary);
+    box-shadow: 0 14px 30px rgba(82, 103, 242, 0.18);
+}
+
+.vl-orbit {
+    border-color: #aab7f4;
+}
+
+.vl-art-dot {
+    background: var(--vl-orange);
+}
+
+.dot-b {
+    background: var(--vl-cyan);
+}
+
+.vl-stat-card,
+.vl-lab-card,
+.vl-theory-main,
+.vl-formula-card,
+.vl-info-card,
+.vl-control-card,
+.vl-worksheet,
+.vl-scene-card,
+.vl-results-section {
+    border-color: var(--vl-border);
+    border-radius: 21px;
+    box-shadow: var(--vl-shadow-card);
+}
+
+.vl-stat-card {
+    min-height: 94px;
+    padding: 18px;
+}
+
+.vl-stat-icon {
+    border-radius: 15px;
+}
+
+.vl-stat-card > .vl-stat-icon {
+    display: grid;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+}
+
+.vl-stat-card > .vl-stat-icon .vl-icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+    line-height: 1;
+}
+
+.vl-stat-icon.mint {
+    background: #eaf1ff;
+    color: var(--vl-primary);
+}
+
+.vl-stat-icon.sand {
+    background: #fff3e4;
+    color: #c17a28;
+}
+
+.vl-stat-icon.blue {
+    background: #e8faff;
+    color: #1687a5;
+}
+
+.vl-stat-card small,
+.vl-card-kicker,
+.vl-section-count {
+    color: var(--vl-muted);
+}
+
+.vl-stat-card strong {
+    color: var(--vl-ink);
+}
+
+.vl-stat-card div > span {
+    color: var(--vl-muted);
+}
+
+.vl-lab-card {
+    overflow: hidden;
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.vl-lab-card:hover {
+    transform: translateY(-3px);
+    border-color: #c9d0ff;
+    box-shadow: var(--vl-shadow-raised);
+}
+
+.vl-subject-pill {
+    background: #edf0ff;
+    color: var(--vl-primary-dark);
+}
+
+.lab-physics .vl-subject-pill {
+    background: #e8faff;
+    color: #087c9d;
+}
+
+.lab-chemistry .vl-subject-pill {
+    background: #f3efff;
+    color: #7556c4;
+}
+
+.lab-electrical .vl-subject-pill {
+    background: #f2f8e5;
+    color: #597b23;
+}
+
+.illustration-physics {
+    background: linear-gradient(140deg, #eaf1ff, #dce5ff);
+}
+
+.illustration-chemistry {
+    background: linear-gradient(140deg, #f3efff, #e5dcff);
+}
+
+.illustration-electrical {
+    background: linear-gradient(140deg, #f3f8e8, #e5eed2);
+}
+
+.vl-lab-card h3,
+.vl-section-heading h2,
+.vl-how-copy h2,
+.vl-theory-main h2,
+.vl-theory-main h3 {
+    color: var(--vl-ink);
+}
+
+.vl-lab-card p,
+.vl-level,
+.vl-card-duration {
+    color: var(--vl-muted);
+}
+
+.vl-card-footer {
+    border-color: #edf1fa;
+}
+
+.vl-arrow-link {
+    color: var(--vl-primary);
+}
+
+.vl-how-panel {
+    border-color: #dce4fb;
+    border-radius: 22px;
+    background: linear-gradient(125deg, #edf2ff, #f2f8ff);
+}
+
+.vl-flow-step > span {
+    color: var(--vl-primary);
+}
+
+.vl-flow-step small {
+    color: var(--vl-muted);
+}
+
+.vl-back-link {
+    min-height: 40px;
+    color: var(--vl-muted);
+}
+
+.vl-lab-meta span {
+    border-color: var(--vl-border);
+    border-radius: 12px;
+    color: var(--vl-muted);
+}
+
+.vl-mode-tab {
+    min-height: 62px;
+    border-color: var(--vl-border);
+    border-radius: 15px;
+    color: var(--vl-muted);
+}
+
+.vl-mode-tab.is-active {
+    border-color: #bdc7ff;
+    background: #f0f2ff;
+    color: var(--vl-primary-dark);
+    box-shadow: 0 5px 15px rgba(82, 103, 242, 0.09);
+}
+
+.vl-tab-connector {
+    background: #cfd7f4;
+}
+
+.vl-theory-main,
+.vl-formula-card,
+.vl-control-card,
+.vl-worksheet,
+.vl-results-section {
+    background: var(--vl-surface);
+}
+
+.vl-theory-main {
+    padding: 28px;
+}
+
+.vl-theory-intro,
+.vl-concept-item p,
+.vl-formula-row small,
+.vl-info-card p {
+    color: var(--vl-muted);
+}
+
+.vl-objective-box {
+    border-color: #dce4ff;
+    background: #f0f3ff;
+}
+
+.vl-objective-icon,
+.vl-aside-icon,
+.vl-control-icon {
+    background: #e7ebff;
+    color: var(--vl-primary);
+}
+
+.vl-concept-item {
+    border-color: #edf1fa;
+}
+
+.vl-concept-number {
+    color: var(--vl-primary);
+}
+
+.vl-aside-heading,
+.vl-formula-row {
+    border-color: #edf1fa;
+}
+
+.vl-formula-row strong {
+    color: var(--vl-ink-soft);
+}
+
+.vl-info-card {
+    background: #f7f9ff;
+}
+
+.vl-info-card > i,
+.vl-equipment-tip > i {
+    color: var(--vl-primary);
+}
+
+.vl-button {
+    min-height: 44px;
+    border-radius: 13px;
+    padding: 12px 16px;
+    font-size: 13px;
+    transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.vl-button-primary {
+    background: var(--vl-primary);
+    color: #fff;
+    box-shadow: 0 4px 0 var(--vl-primary-dark), 0 9px 18px rgba(82, 103, 242, 0.16);
+}
+
+.vl-button-primary:hover {
+    background: #465be8;
+    color: #fff;
+}
+
+.vl-button:active {
+    transform: translateY(2px);
+    box-shadow: var(--vl-shadow-pressed);
+}
+
+.vl-button-soft {
+    border-color: #dfe5fb;
+    background: #f1f3ff;
+    color: var(--vl-primary-dark);
+}
+
+.vl-button-outline {
+    border: 1px solid var(--vl-border);
+    background: #fff;
+    color: var(--vl-ink-soft);
+}
+
+.vl-button-outline:hover {
+    border-color: #c2cbff;
+    background: #f6f7ff;
+    color: var(--vl-primary-dark);
+}
+
+.vl-practice-status {
+    background: #f2f8e5;
+    color: #597b23;
+}
+
+.vl-scene-card {
+    padding: 14px;
+}
+
+.vl-scene-tools button {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.vl-scene-viewport {
+    min-height: 360px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #eaf1ff 0%, #f5f8ff 55%, #dce5ff 100%);
+}
+
+.vl-scene-loading {
+    background: linear-gradient(180deg, #edf2ff, #dfe7ff);
+    color: var(--vl-ink-soft);
+}
+
+.vl-scene-loading small,
+.vl-scene-caption {
+    color: var(--vl-muted);
+}
+
+.vl-scene-hint {
+    background: rgba(23, 35, 61, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 11px;
+}
+
+.vl-control-head {
+    border-color: #edf1fa;
+}
+
+.vl-control-group > label {
+    color: var(--vl-ink-soft);
+}
+
+.vl-control-group output {
+    color: var(--vl-primary);
+}
+
+.vl-control-group input[type='range'] {
+    accent-color: var(--vl-primary);
+}
+
+.vl-control-group select,
+.vl-worksheet-fields textarea {
+    border-color: var(--vl-border);
+    background: #fbfcff;
+    color: var(--vl-ink-soft);
+}
+
+.vl-equipment-tip {
+    border-color: #e1e7ff;
+    background: #f3f5ff;
+    color: var(--vl-primary);
+}
+
+.vl-equipment-tip p,
+.vl-control-foot,
+.vl-range-labels,
+.vl-material-label,
+.vl-material-button small {
+    color: var(--vl-muted);
+}
+
+.vl-equipment-tip strong {
+    color: var(--vl-ink-soft);
+}
+
+.vl-material-button {
+    min-height: 48px;
+    border-color: var(--vl-border);
+    border-radius: 13px;
+    color: var(--vl-ink-soft);
+}
+
+.vl-material-button:hover {
+    border-color: #c2cbff;
+    background: #f8f9ff;
+}
+
+.vl-segmented {
+    background: #edf1fa;
+}
+
+.vl-segmented button {
+    min-height: 42px;
+    color: var(--vl-muted);
+}
+
+.vl-segmented button.is-active {
+    color: var(--vl-primary-dark);
+    box-shadow: 0 2px 6px rgba(39, 62, 112, 0.1);
+}
+
+.vl-results-section {
+    padding: 20px;
+}
+
+.vl-result-card {
+    border-color: var(--vl-border);
+    border-radius: 14px;
+    background: #f8faff;
+}
+
+.vl-result-card small,
+.vl-results-updated,
+.vl-result-card span,
+.vl-worksheet-heading p,
+.vl-save-status,
+.vl-safety-note {
+    color: var(--vl-muted);
+}
+
+.vl-result-card strong {
+    color: var(--vl-primary-dark);
+}
+
+.vl-worksheet-icon {
+    background: #fff3e4;
+    color: #b87120;
+}
+
+.vl-worksheet-fields textarea {
+    min-height: 86px;
+    border-radius: 13px;
+    font-size: 13px;
+}
+
+.vl-worksheet-fields textarea:focus {
+    border-color: var(--vl-primary);
+    box-shadow: var(--vl-focus-ring);
+}
+
+.vl-toast {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    background: var(--vl-ink);
+    font-size: 13px;
+    z-index: 1080;
+}
+
+body.vl-ai-modal-open {
+    overflow: hidden;
+}
+
+body.vl-body > header {
+    border-color: var(--vl-border);
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 1px 0 rgba(39, 62, 112, 0.02);
+}
+
+body.vl-body > header a:focus-visible,
+body.vl-body > header button:focus-visible {
+    outline-offset: 2px;
+}
+
+body.vl-body > footer {
+    border-color: var(--vl-border);
+}
+
+body.vl-body .vl-content :where(.rounded-2xl, .rounded-3xl) {
+    border-radius: 21px;
+}
+
+body.vl-body .vl-content :where(.rounded-2xl.border, .rounded-3xl.border) {
+    border-color: var(--vl-border);
+    box-shadow: var(--vl-shadow-card);
+}
+
+body.vl-body .vl-content thead {
+    background: #f1f4fc;
+    color: var(--vl-muted);
+}
+
+body.vl-body .vl-content tbody tr:hover {
+    background: #f8faff;
+}
+
+body.vl-body .vl-content :where(input, select, textarea) {
+    min-height: 46px;
+    border-radius: 13px;
+}
+
+body.vl-body .vl-content textarea {
+    min-height: 96px;
+}
+
+body.vl-body .vl-content :where(button, a).bg-blue-700,
+body.vl-body .vl-content :where(button, a).bg-slate-900,
+body.vl-body .vl-content :where(button, a).bg-emerald-600 {
+    min-height: 44px;
+    border-radius: 13px;
+    background-color: var(--vl-primary);
+    box-shadow: 0 4px 0 var(--vl-primary-dark), 0 9px 18px rgba(82, 103, 242, 0.14);
+    transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+body.vl-body .vl-content :where(button, a).bg-blue-700:hover,
+body.vl-body .vl-content :where(button, a).bg-slate-900:hover,
+body.vl-body .vl-content :where(button, a).bg-emerald-600:hover {
+    background-color: #465be8;
+}
+
+body.vl-body .vl-content :where(button, a).bg-blue-700:active,
+body.vl-body .vl-content :where(button, a).bg-slate-900:active,
+body.vl-body .vl-content :where(button, a).bg-emerald-600:active {
+    transform: translateY(2px);
+    box-shadow: var(--vl-shadow-pressed);
+}
+
+.vl-auth-page {
+    max-width: 1240px;
+    min-height: calc(100vh - 10rem);
+    padding-top: clamp(36px, 7vh, 78px);
+    padding-bottom: clamp(36px, 7vh, 78px);
+}
+
+.vl-auth-intro {
+    align-self: center;
+    padding: 20px 0;
+}
+
+.vl-auth-card {
+    border-color: var(--vl-border);
+    border-radius: 26px;
+    box-shadow: var(--vl-shadow-card);
+}
+
+.vl-auth-card input:not([type='checkbox']) {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 13px;
+    background: #fbfcff;
+}
+
+.vl-auth-card input[type='checkbox'] {
+    accent-color: var(--vl-primary);
+}
+
+.vl-auth-card button[type='submit'] {
+    min-height: 48px;
+    border-radius: 13px;
+    background: var(--vl-primary);
+    box-shadow: 0 4px 0 var(--vl-primary-dark), 0 9px 18px rgba(82, 103, 242, 0.14);
+}
+
+.vl-auth-card button[type='submit']:hover {
+    background: #465be8;
+}
+
+.vl-admin-navigation {
+    border-color: var(--vl-border);
+    background: var(--vl-surface);
+    box-shadow: var(--vl-shadow-card);
+}
+
+.vl-admin-navigation nav a[aria-current='page'] {
+    background: #edf0ff;
+    color: var(--vl-primary-dark);
+}
+
+.vl-admin-navigation nav a:not([aria-current='page']):hover {
+    background: #f5f8ff;
+    color: var(--vl-primary-dark);
+}
+
+.vl-ai-assistant {
+    min-width: 0;
+}
+
+.vl-ai-backdrop,
+.vl-ai-toggle,
+.vl-ai-modal {
+    position: fixed;
+}
+
+.vl-ai-backdrop {
+    z-index: 1049;
+    inset: 0;
+    background: transparent;
+}
+
+.vl-ai-backdrop[hidden],
+.vl-ai-modal[hidden] {
+    display: none;
+}
+
+.vl-ai-toggle {
+    z-index: 1050;
+    right: 24px;
+    bottom: 96px;
+    display: grid;
+    width: 56px;
+    height: 56px;
+    place-items: center;
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    border-radius: 20px;
+    background: linear-gradient(135deg, #8b67ee, #5267f2);
+    color: #fff;
+    box-shadow: 0 6px 0 #3548c8, 0 14px 24px rgba(82, 103, 242, 0.3);
+    cursor: pointer;
+    transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease;
+}
+
+.vl-ai-toggle:hover {
+    transform: translateY(-4px) scale(1.04);
+}
+
+.vl-ai-toggle:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #3548c8;
+}
+
+.vl-ai-toggle > .vl-icon {
+    font-size: 24px;
+}
+
+.vl-ai-badge {
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    display: grid;
+    min-width: 22px;
+    height: 22px;
+    place-items: center;
+    padding: 0 6px;
+    border: 2px solid #fff;
+    border-radius: 9999px;
+    background: #ff7a59;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.vl-ai-modal {
+    z-index: 1060;
+    right: 24px;
+    bottom: 164px;
+    display: flex;
+    width: 380px;
+    max-width: calc(100vw - 32px);
+    height: 520px;
+    max-height: calc(100vh - 190px);
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+    padding: 18px;
+    border: 1px solid var(--vl-border);
+    border-radius: 26px;
+    background: linear-gradient(145deg, #fff 0%, #f5f7ff 100%);
+    box-shadow: 0 20px 40px rgba(30, 32, 34, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.88) translateY(16px);
+    transform-origin: bottom right;
+    transition: opacity 220ms ease, transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.vl-ai-modal.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1) translateY(0);
+}
+
+.vl-ai-modal-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 12px;
+    align-items: center;
+}
+
+.vl-ai-modal-header .vl-ai-assistant-heading {
+    min-width: 0;
+}
+
+.vl-ai-assistant-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.vl-ai-assistant-mark {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 14px;
+    background: #e9ebff;
+    color: var(--vl-primary-dark);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.vl-ai-assistant-heading h3 {
+    margin: 2px 0 3px;
+    font-size: 17px;
+}
+
+.vl-ai-assistant-heading p,
+.vl-ai-disclaimer {
+    margin: 0;
+    color: var(--vl-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.vl-ai-close {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid var(--vl-border);
+    border-radius: 13px;
+    background: #fff;
+    color: var(--vl-ink-soft);
+    cursor: pointer;
+}
+
+.vl-ai-modal-header .vl-ai-quota {
+    grid-column: 1 / -1;
+}
+
+.vl-ai-assistant-status {
+    padding: 10px 12px;
+    border: 1px solid #dce5ff;
+    border-radius: 12px;
+    background: #f3f5ff;
+    color: #394a9d;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.vl-ai-assistant-status:empty {
+    display: none;
+}
+
+.vl-ai-assistant-status.is-error {
+    border-color: #f1c7ce;
+    background: #fff3f4;
+    color: #a53d4d;
+}
+
+.vl-ai-conversation {
+    display: grid;
+    min-height: 0;
+    flex: 1;
+    gap: 10px;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.vl-ai-message {
+    width: fit-content;
+    max-width: min(90%, 680px);
+    padding: 12px 14px;
+    border: 1px solid var(--vl-border);
+    border-radius: 15px;
+    background: #fff;
+    color: var(--vl-ink);
+}
+
+.vl-ai-message-student {
+    justify-self: end;
+    border-color: #d9defc;
+    background: #f1f2ff;
+}
+
+.vl-ai-message strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--vl-ink-soft);
+    font-size: 11px;
+}
+
+.vl-ai-message p {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.vl-ai-assistant-footer,
+.vl-ai-composer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.vl-ai-assistant-footer {
+    justify-content: flex-start;
+}
+
+.vl-ai-quota {
+    color: var(--vl-primary-dark);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.vl-ai-assessment-link {
+    color: var(--vl-primary-dark);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.vl-ai-new-session {
+    color: var(--vl-muted);
+    font-size: 12px;
+}
+
+.vl-ai-new-session summary {
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.vl-ai-new-session form {
+    display: grid;
+    max-width: 290px;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.vl-ai-new-session p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.vl-ai-new-session .vl-button {
+    min-height: 38px;
+    justify-self: start;
+}
+
+.vl-ai-composer {
+    align-items: stretch;
+}
+
+.vl-ai-composer textarea {
+    min-width: 0;
+    flex: 1;
+    resize: vertical;
+    padding: 12px 14px;
+    border: 1px solid var(--vl-border);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--vl-ink);
+    font-size: 13px;
+}
+
+.vl-ai-composer .vl-button {
+    align-self: flex-end;
+    white-space: nowrap;
+}
+
+.vl-ai-composer .vl-button:disabled,
+.vl-ai-composer textarea:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+@media (max-width: 1024px) {
+    .vl-ai-toggle {
+        right: 20px;
+        bottom: 88px;
+    }
+
+    .vl-ai-modal {
+        right: 20px;
+    }
+}
+
+@media (max-width: 767px) {
+    .vl-ai-toggle {
+        right: 16px;
+        bottom: 80px;
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+    }
+
+    .vl-ai-modal {
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-width: 100%;
+        height: 78vh;
+        max-height: 78vh;
+        padding: 18px 16px max(16px, env(safe-area-inset-bottom));
+        border-radius: 28px 28px 0 0;
+        transform: translateY(24px);
+        transform-origin: bottom center;
+    }
+
+    .vl-ai-modal.is-open {
+        transform: translateY(0);
+    }
+
+    .vl-ai-backdrop {
+        background: rgba(18, 28, 54, 0.45);
+        pointer-events: auto;
+    }
+
+    .vl-ai-assistant-footer,
+    .vl-ai-composer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .vl-ai-composer .vl-button {
+        align-self: stretch;
+    }
+}
+
+@media (max-width: 640px) {
+    .vl-ai-modal {
+        padding-inline: 14px;
+    }
+}
+
+.vl-assessment-card {
+    display: grid;
+    gap: 18px;
+    margin-bottom: 24px;
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid var(--vl-border);
+    border-radius: 22px;
+    background: linear-gradient(145deg, #fff, #f5f7ff);
+    box-shadow: var(--vl-shadow-card);
+}
+
+.vl-assessment-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.vl-assessment-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 14px;
+    background: #e9ebff;
+    color: var(--vl-primary-dark);
+    font-size: 20px;
+}
+
+.vl-assessment-heading h2 {
+    margin: 3px 0 5px;
+    font-size: clamp(18px, 2vw, 22px);
+}
+
+.vl-assessment-heading p,
+.vl-assessment-stage p,
+.vl-assessment-note {
+    margin: 0;
+    color: var(--vl-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.vl-assessment-stage-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.vl-assessment-stage {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--vl-border);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.vl-assessment-stage strong {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--vl-ink);
+}
+
+.vl-assessment-stage .vl-button {
+    flex: 0 0 auto;
+}
+
+.vl-assessment-stage .vl-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.vl-assessment-note,
+.vl-assessment-feedback {
+    padding: 11px 13px;
+    border: 1px solid #dce5ff;
+    border-radius: 12px;
+    background: #f3f5ff;
+    color: #394a9d;
+}
+
+.vl-assessment-feedback.is-error {
+    border-color: #f1c7ce;
+    background: #fff3f4;
+    color: #a53d4d;
+}
+
+.vl-assessment-form {
+    display: grid;
+    gap: 14px;
+}
+
+.vl-assessment-form[hidden],
+.vl-assessment-feedback[hidden] {
+    display: none;
+}
+
+.vl-assessment-question {
+    display: grid;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--vl-border);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.vl-assessment-question legend {
+    padding: 0 4px;
+    color: var(--vl-ink);
+    font-weight: 700;
+}
+
+.vl-assessment-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: var(--vl-ink-soft);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.vl-assessment-option input {
+    min-height: 0;
+    margin-top: 3px;
+    accent-color: var(--vl-primary);
+}
+
+.vl-practice-intro form {
+    flex: 0 0 auto;
+}
+
+@media (max-width: 700px) {
+    .vl-assessment-stage-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .vl-assessment-stage {
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vl-ai-toggle,
+    .vl-ai-modal {
+        transition: none;
+    }
+}
+
+@media (max-width: 1200px) {
+    .vl-sidebar {
+        width: 248px;
+    }
+
+    .vl-main {
+        margin-left: 248px;
+    }
+}
+
+@media (max-width: 900px) {
+    .vl-sidebar {
+        width: min(292px, calc(100vw - 48px));
+    }
+
+    .vl-main {
+        margin-left: 0;
+    }
+
+    .vl-topbar {
+        padding-inline: 22px;
+    }
+
+    .vl-content {
+        padding-inline: 22px;
+    }
+}
+
+@media (max-width: 640px) {
+    .vl-topbar {
+        height: 64px;
+        padding-inline: 14px;
+    }
+
+    .vl-content {
+        padding: 22px 14px 38px;
+    }
+
+    .vl-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .vl-theory-main {
+        padding: 20px;
+    }
+
+    .vl-scene-viewport {
+        height: min(58vh, 380px);
+        min-height: 290px;
+    }
+
+    .vl-scene-tools button {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .vl-auth-page {
+        min-height: auto;
+        padding-top: 30px;
+        padding-bottom: 34px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

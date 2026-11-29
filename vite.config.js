@@ -10,7 +10,9 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/css/virtulab.css',
+                'resources/css/design-system.css',
                 'resources/js/virtulab.js',
+                'resources/js/jitsi.js',
             ],
             refresh: true,
             fonts: [

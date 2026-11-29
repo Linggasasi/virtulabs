@@ -214,4 +214,66 @@ class LandingAndDashboardTest extends TestCase
             ->assertSee('Amati indikator.')
             ->assertSee(route('materials.show', $material));
     }
+
+    public function test_material_detail_renders_structured_theory_from_json_content(): void
+    {
+        $laboratory = Laboratory::factory()->create([
+            'slug' => 'fisika',
+            'name' => 'Laboratorium Fisika',
+        ]);
+        $material = Material::factory()->for($laboratory)->create([
+            'title' => 'Gelombang & Optik',
+            'content' => json_encode([
+                'objective' => 'Menganalisis pola interferensi cahaya.',
+                'overview' => 'Ringkasan optika geometris dan optika fisis.',
+                'sections' => [
+                    [
+                        'heading' => 'Interferensi Celah Ganda',
+                        'summary' => 'Cahaya koheren membentuk pita terang dan gelap.',
+                        'key_points' => ['Pita terang memenuhi beda lintasan kelipatan lambda.'],
+                    ],
+                ],
+                'formulas' => [
+                    ['label' => 'Persamaan lensa', 'value' => '1/f = 1/s + 1/s\''],
+                ],
+                'simulation_3d_notes' => 'Geser jarak celah dan panjang gelombang.',
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ]);
+
+        $this->get(route('materials.show', $material))
+            ->assertOk()
+            ->assertSee('Tujuan pembelajaran')
+            ->assertSee('Menganalisis pola interferensi cahaya.')
+            ->assertSee('Ringkasan optika geometris dan optika fisis.')
+            ->assertSee('Interferensi Celah Ganda')
+            ->assertSee('Pita terang memenuhi beda lintasan kelipatan lambda.')
+            ->assertSee('Persamaan lensa')
+            ->assertSee('1/f = 1/s + 1/s\'')
+            ->assertSee('Catatan visualisasi 3D')
+            ->assertSee('Geser jarak celah dan panjang gelombang.');
+    }
+
+    public function test_experiment_pages_link_to_their_exact_simulation_type(): void
+    {
+        $laboratory = Laboratory::factory()->create([
+            'slug' => 'fisika',
+            'name' => 'Laboratorium Fisika',
+        ]);
+
+        foreach ([
+            'mechanics-3d',
+            'electromagnetism-3d',
+            'optics-waves-3d',
+            'astronomy-3d',
+        ] as $simulationType) {
+            $material = Material::factory()->for($laboratory)->create();
+            $experiment = Experiment::factory()->for($laboratory)->for($material)->create([
+                'simulation_type' => $simulationType,
+            ]);
+
+            $this->get(route('experiments.show', $experiment))
+                ->assertOk()
+                ->assertSee(route('virtulab.lab', $simulationType));
+        }
+    }
 }

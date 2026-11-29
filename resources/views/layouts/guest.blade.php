@@ -8,14 +8,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/css/virtulab.css', 'resources/js/virtulab.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/css/virtulab.css', 'resources/css/design-system.css', 'resources/js/virtulab.js'])
 </head>
 <body class="vl-body antialiased">
-    <header class="sticky top-0 z-30 border-b border-[#e5ece9] bg-white/95 backdrop-blur-md">
+    <header class="vl-public-header sticky top-0 z-30 border-b border-[#e5ece9] bg-white/95 backdrop-blur-md">
         <nav class="mx-auto flex h-[76px] max-w-[1360px] items-center justify-between px-5 sm:px-9" aria-label="Navigasi utama">
             <a href="{{ route('home') }}" class="flex items-center gap-3 text-[#18343a]" aria-label="VirtuLabs, beranda">
-                <span class="flex size-11 items-center justify-center rounded-[14px] bg-[#bce4d6] text-[#16444a] shadow-sm">
-                    <i class="vl-icon vl-icon-flask"></i>
+                <span class="vl-public-brand-mark flex size-11 items-center justify-center rounded-[14px] bg-[#bce4d6] text-[#16444a] shadow-sm">
+                    <i class="vl-icon icon-[hugeicons--flask-conical]"></i>
                 </span>
                 <span class="leading-tight">
                     <span class="block font-['Manrope'] text-lg font-extrabold tracking-tight text-[#18343a]">VirtuLabs</span>
@@ -39,8 +39,8 @@
                 @endauth
             </div>
 
-            <button id="mobile-menu-button" type="button" class="inline-flex size-10 items-center justify-center rounded-xl border border-[#e5ece9] bg-white text-[#526e68] md:hidden" aria-controls="mobile-menu" aria-expanded="false" aria-label="Buka navigasi">
-                <i class="vl-icon vl-icon-menu"></i>
+            <button id="mobile-menu-button" type="button" class="inline-flex size-11 items-center justify-center rounded-xl border border-[#e5ece9] bg-white text-[#526e68] md:hidden" aria-controls="mobile-menu" aria-expanded="false" aria-label="Buka navigasi">
+                <i class="vl-icon icon-[hugeicons--menu-01]"></i>
             </button>
         </nav>
 

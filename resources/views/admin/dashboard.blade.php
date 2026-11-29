@@ -11,7 +11,7 @@
                 <p class="mt-2 text-sm text-slate-600">Pantau aktivitas laboratorium dan kelola konten pembelajaran.</p>
             </div>
             <a href="{{ route('admin.users.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700">
-                Kelola pengguna <span aria-hidden="true">→</span>
+                Kelola pengguna <i class="vl-icon icon-[hugeicons--arrow-right-01]" aria-hidden="true"></i>
             </a>
         </div>
 
@@ -78,7 +78,7 @@
                         <h2 class="font-semibold text-slate-950">Siswa terbaru</h2>
                         <p class="mt-1 text-xs text-slate-500">Akun yang baru terdaftar.</p>
                     </div>
-                    <a href="{{ route('admin.users.index') }}" class="text-xs font-semibold text-blue-700 hover:text-blue-800">Semua pengguna →</a>
+                    <a href="{{ route('admin.users.index') }}" class="text-xs font-semibold text-blue-700 hover:text-blue-800">Semua pengguna <i class="vl-icon icon-[hugeicons--arrow-right-01]" aria-hidden="true"></i></a>
                 </div>
                 @forelse ($recentStudents as $student)
                     <div class="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-3 last:border-0">
@@ -105,12 +105,12 @@
                 <a href="{{ route('admin.materials.index') }}" class="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-lg">
                     <p class="text-sm font-semibold text-blue-700">Materi pembelajaran</p>
                     <p class="mt-2 text-2xl font-semibold text-slate-950">{{ number_format($statistics['materials']) }}</p>
-                    <span class="mt-3 inline-flex text-sm font-semibold text-slate-600 group-hover:text-blue-700">Buka pengelolaan materi →</span>
+                    <span class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 group-hover:text-blue-700">Buka pengelolaan materi <i class="vl-icon icon-[hugeicons--arrow-right-01]" aria-hidden="true"></i></span>
                 </a>
                 <a href="{{ route('admin.experiments.index') }}" class="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-lg">
                     <p class="text-sm font-semibold text-blue-700">Panduan eksperimen</p>
                     <p class="mt-2 text-2xl font-semibold text-slate-950">{{ number_format($statistics['experiments']) }}</p>
-                    <span class="mt-3 inline-flex text-sm font-semibold text-slate-600 group-hover:text-blue-700">Buka pengelolaan eksperimen →</span>
+                    <span class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 group-hover:text-blue-700">Buka pengelolaan eksperimen <i class="vl-icon icon-[hugeicons--arrow-right-01]" aria-hidden="true"></i></span>
                 </a>
             </div>
         </section>
