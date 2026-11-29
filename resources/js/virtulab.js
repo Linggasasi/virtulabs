@@ -222,7 +222,19 @@ initializeAiTutor();
                 { label: 'DAYA', value: '0 W', note: 'Sumber belum menyalurkan daya.' },
             ], 'Konfigurasi diubah');
         }));
-        const update = () => scene?.setCircuit?.({ on: isOn, type: circuitType, voltage: read('circuitVoltage'), r1: read('resistorOne'), r2: read('resistorTwo') });
+        const update = () => {
+            const r1 = read('resistorOne'); const r2 = read('resistorTwo'); const voltage = read('circuitVoltage');
+            scene?.setCircuit?.({ on: isOn, type: circuitType, voltage, r1, r2 });
+            if (isOn) {
+                const total = circuitType === 'series' ? r1 + r2 : (r1 * r2) / (r1 + r2);
+                const current = voltage / total; const power = voltage * current;
+                setResults([
+                    { label: 'HAMBATAN TOTAL', value: `${total.toFixed(2)} Ω`, note: `Konfigurasi ${circuitType === 'series' ? 'seri' : 'paralel'}.` },
+                    { label: 'ARUS TOTAL', value: `${current.toFixed(3)} A`, note: 'Arus berdasarkan Hukum Ohm.' },
+                    { label: 'DAYA TOTAL', value: `${power.toFixed(2)} W`, note: 'Daya sumber pada kondisi simulasi.' },
+                ], 'Sakelar tertutup · arus mengalir');
+            }
+        };
         ['circuitVoltage','resistorOne','resistorTwo'].forEach((id) => document.getElementById(id)?.addEventListener('input', update));
         document.getElementById('runCircuit')?.addEventListener('click', (event) => {
             isOn = !isOn; update();
@@ -238,7 +250,20 @@ initializeAiTutor();
             ], isOn ? 'Sakelar tertutup · arus mengalir' : 'Sakelar terbuka');
             toast(isOn ? 'Sirkuit aktif. Amati aliran elektron dan lampu.' : 'Sirkuit dimatikan.');
         });
-        document.getElementById('resetExperiment')?.addEventListener('click', () => { isOn = false; update(); document.getElementById('runCircuit').innerHTML = '<i class="vl-icon vl-icon-power"></i> Tutup sakelar'; setResults([{label:'STATUS',value:'Terbuka',note:'Sakelar belum diaktifkan.'},{label:'ARUS',value:'0 A',note:'Tidak ada arus mengalir.'},{label:'DAYA',value:'0 W',note:'Sumber belum menyalurkan daya.'}], 'Rangkaian direset'); });
+        document.getElementById('resetExperiment')?.addEventListener('click', () => {
+            isOn = false;
+            circuitType = 'series';
+            document.querySelectorAll('[data-circuit]').forEach((item) => item.classList.toggle('is-active', item.dataset.circuit === 'series'));
+            const vIn = document.getElementById('circuitVoltage');
+            const r1In = document.getElementById('resistorOne');
+            const r2In = document.getElementById('resistorTwo');
+            if (vIn) { vIn.value = '9'; vIn.dispatchEvent(new Event('input')); }
+            if (r1In) { r1In.value = '100'; r1In.dispatchEvent(new Event('input')); }
+            if (r2In) { r2In.value = '220'; r2In.dispatchEvent(new Event('input')); }
+            update();
+            document.getElementById('runCircuit').innerHTML = '<i class="vl-icon vl-icon-power"></i> Tutup sakelar';
+            setResults([{label:'STATUS',value:'Terbuka',note:'Sakelar belum diaktifkan.'},{label:'ARUS',value:'0 A',note:'Tidak ada arus mengalir.'},{label:'DAYA',value:'0 W',note:'Sumber belum menyalurkan daya.'}], 'Rangkaian direset');
+        });
         update();
     }
 
@@ -1162,9 +1187,11 @@ function createLabScene(container, type, callbacks) {
         state.lampLight = new THREE.PointLight(0xffdf80, 0, 5);
         state.lampLight.position.set(2.15, 1.75, 0.28);
         scene.add(state.lampLight);
+        state.lampHalo = makeGlowSprite('rgba(255,244,180,0.95)', 'rgba(251,191,36,0.35)', 1.25, 0);
+        state.lampHalo.position.set(0, 0.42, 0);
+        lamp.add(state.lampHalo);
 
-        state.wires = [];
-        const wire = (points, color) => {
+        const makeWire = (points, color, targetArr) => {
             const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
             const mesh = new THREE.Mesh(
                 new THREE.TubeGeometry(curve, 36, 0.026, 10, false),
@@ -1172,14 +1199,31 @@ function createLabScene(container, type, callbacks) {
             );
             mesh.castShadow = true;
             scene.add(mesh);
-            state.wires.push(mesh);
+            targetArr.push(mesh);
         };
-        wire([[-2.0, 1.72, 0.32], [-1.7, 1.96, 0.25], [-1.25, 1.82, 0.1], [-0.9, 1.56, 0.05]], '#c45245');
-        wire([[0.85, 1.56, 0.05], [1.35, 1.88, 0.15], [1.85, 1.74, 0.28], [2.15, 1.6, 0.28]], '#3e7794');
-        wire([[2.15, 1.6, 0.28], [2.5, 1.72, 0.55], [2.2, 1.4, -0.65], [-2.15, 1.4, -0.55]], '#c45245');
+
+        state.seriesWires = [];
+        makeWire([[-2.0, 1.72, 0.32], [-1.7, 1.96, 0.25], [-1.25, 1.82, 0.1], [-0.95, 1.49, 0.05]], '#c45245', state.seriesWires);
+        makeWire([[-0.45, 1.49, 0.05], [0.0, 1.56, 0.05], [0.35, 1.49, 0.05]], '#eab308', state.seriesWires);
+        makeWire([[0.85, 1.49, 0.05], [1.35, 1.88, 0.15], [1.85, 1.74, 0.28], [2.15, 1.6, 0.28]], '#3e7794', state.seriesWires);
+        makeWire([[2.15, 1.6, 0.28], [2.5, 1.72, 0.55], [2.2, 1.4, -0.65], [-2.15, 1.4, -0.55]], '#c45245', state.seriesWires);
+
+        state.parallelWires = [];
+        // Input split to R1 (back) & R2 (front)
+        makeWire([[-2.0, 1.72, 0.32], [-1.5, 1.86, 0.2], [-0.95, 1.55, 0.05], [-0.35, 1.49, -0.33]], '#c45245', state.parallelWires);
+        makeWire([[-0.95, 1.55, 0.05], [-0.35, 1.49, 0.43]], '#c45245', state.parallelWires);
+        // Output rejoin from R1 & R2 to lamp
+        makeWire([[0.35, 1.49, -0.33], [0.95, 1.55, 0.05], [1.65, 1.82, 0.22], [2.15, 1.6, 0.28]], '#3e7794', state.parallelWires);
+        makeWire([[0.35, 1.49, 0.43], [0.95, 1.55, 0.05]], '#3e7794', state.parallelWires);
+        // Return wire
+        makeWire([[2.15, 1.6, 0.28], [2.5, 1.72, 0.55], [2.2, 1.4, -0.65], [-2.15, 1.4, -0.55]], '#c45245', state.parallelWires);
+        state.parallelWires.forEach((w) => { w.visible = false; });
+
+        state.circuitType = 'series';
+        state.circuitSpeed = 0.22;
 
         state.electronDots = [];
-        for (let i = 0; i < 14; i++) {
+        for (let i = 0; i < 16; i++) {
             const dot = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), new THREE.MeshBasicMaterial({ color: '#9df0cf' }));
             dot.visible = false;
             scene.add(dot);
@@ -1718,11 +1762,22 @@ function createLabScene(container, type, callbacks) {
                 state.beakerLiquid.position.y = 0.2 + Math.sin(t * 8) * 0.012;
             }
         }
+        if (type === 'electrical' && state.resistorMeshes?.length === 2) {
+            const isParallel = state.circuitType === 'parallel';
+            const r1Target = isParallel ? new THREE.Vector3(0, 0.15, -0.38) : new THREE.Vector3(-0.7, 0.15, 0);
+            const r2Target = isParallel ? new THREE.Vector3(0, 0.15, 0.38) : new THREE.Vector3(0.6, 0.15, 0);
+            state.resistorMeshes[0].position.lerp(r1Target, 0.12);
+            state.resistorMeshes[1].position.lerp(r2Target, 0.12);
+        }
         if (type === 'electrical' && state.switchOn) {
+            const speed = state.circuitSpeed || 0.22;
+            const isParallel = state.circuitType === 'parallel';
             state.electronDots.forEach((dot, i) => {
                 dot.visible = true;
-                const p = (t * 0.22 + i / state.electronDots.length) % 1;
-                dot.position.set(-2.0 + p * 4.15, 1.82 + Math.sin(p * Math.PI * 2) * 0.12, 0.28 + Math.cos(p * Math.PI * 2) * 0.35);
+                const p = (t * speed + i / state.electronDots.length) % 1;
+                const branchZ = isParallel ? (i % 2 === 0 ? -0.33 : 0.43) : 0.05;
+                const zPos = p > 0.22 && p < 0.78 ? branchZ : 0.28;
+                dot.position.set(-2.0 + p * 4.15, 1.62 + Math.sin(p * Math.PI) * 0.2, zPos);
             });
         } else if (type === 'electrical') {
             state.electronDots.forEach((d) => { d.visible = false; });
@@ -1771,6 +1826,20 @@ function createLabScene(container, type, callbacks) {
             const cur = state.osmosisCell.scale.x;
             const next = cur + (state.osmosisTargetScale - cur) * 0.07;
             state.osmosisCell.scale.set(next, next, next);
+            if (state.osmosisParticles && state.osmosisFlowDir !== undefined) {
+                state.osmosisParticles.forEach((p, i) => {
+                    const ang = (i / state.osmosisParticles.length) * Math.PI * 2 + t * 0.45;
+                    const prog = (t * 0.32 + i * 0.17) % 1;
+                    const r = state.osmosisFlowDir > 0
+                        ? 0.95 - prog * 0.65
+                        : state.osmosisFlowDir < 0
+                            ? 0.3 + prog * 0.65
+                            : 0.55 + Math.sin(t * 2 + i) * 0.25;
+                    p.position.x = Math.cos(ang) * r;
+                    p.position.z = Math.sin(ang) * r * 0.6;
+                    p.position.y = 1.6 + ((i % 5) * 0.16) + Math.sin(t * 1.6 + i) * 0.06;
+                });
+            }
         }
         if (type === 'thermo' && state.thermoMercury && state.thermoTargetRatio !== undefined) {
             const cur = state.thermoMercury.scale.y;
@@ -1981,10 +2050,25 @@ function createLabScene(container, type, callbacks) {
         setCircuit(params) {
             if (type !== 'electrical') return;
             state.switchOn = params.on;
+            state.circuitType = params.type || 'series';
+            const isParallel = state.circuitType === 'parallel';
+            state.seriesWires?.forEach((w) => { w.visible = !isParallel; });
+            state.parallelWires?.forEach((w) => { w.visible = isParallel; });
+
+            const r1 = Number(params.r1 || 100);
+            const r2 = Number(params.r2 || 220);
+            const v = Number(params.voltage || 9);
+            const rTotal = isParallel ? (r1 * r2) / (r1 + r2) : r1 + r2;
+            const current = v / Math.max(1, rTotal);
+            const power = v * current;
+            const brightness = Math.min(1, Math.max(0.18, power / 2.5));
+
+            state.circuitSpeed = Math.min(0.85, 0.16 + current * 1.4);
             state.lampMaterial.emissive.set(params.on ? '#ffcf54' : '#000000');
-            state.lampMaterial.emissiveIntensity = params.on ? 3.2 : 0.1;
+            state.lampMaterial.emissiveIntensity = params.on ? 1.0 + brightness * 3.5 : 0.1;
             state.lampMaterial.color.set(params.on ? '#fff6cf' : '#e8e4ce');
-            if (state.lampLight) state.lampLight.intensity = params.on ? 7 : 0;
+            if (state.lampLight) state.lampLight.intensity = params.on ? 2.5 + brightness * 7.5 : 0;
+            if (state.lampHalo) state.lampHalo.material.opacity = params.on ? 0.3 + brightness * 0.65 : 0;
         },
         setBiology(params) {
             if (type !== 'biology') return;
@@ -2035,6 +2119,10 @@ function createLabScene(container, type, callbacks) {
         setNewton(params) {
             if (type !== 'newton') return;
             state.newtonTargetScale = 0.75 + (params.m / 10) * 0.55;
+            if (state.newtonArrowF) {
+                const arrowScale = 0.45 + (params.F / 60) * 1.15;
+                state.newtonArrowF.scale.set(arrowScale, 1, 1);
+            }
             if (state.newtonTrackMat) {
                 state.newtonTrackMat.color.set(params.mu <= 0.1 ? '#b8e6f5' : params.mu >= 0.4 ? '#4c5257' : '#b07c4f');
             }
@@ -2043,7 +2131,7 @@ function createLabScene(container, type, callbacks) {
                 state.newtonMotion = { active: true, start: clock.getElapsedTime(), acc: params.acc };
             } else {
                 state.newtonMotion = { active: false, start: 0, acc: 0 };
-                if (state.newtonBlock) state.newtonBlock.position.x = -1.6;
+                if (state.newtonBlock) state.newtonBlock.position.x = params.animate ? -1.56 : -1.6;
                 if (state.newtonArrowF) state.newtonArrowF.position.x = -2.35;
             }
         },
@@ -2066,6 +2154,9 @@ function createLabScene(container, type, callbacks) {
                 state.thermoTargetRatio = Math.min(1, Math.max(0.15, (params.finalT - 20) / 100));
             }
             if (state.thermoLiquid) {
+                const massScale = 0.45 + (params.m || 0.5) * 0.72;
+                state.thermoLiquid.scale.y = massScale;
+                state.thermoLiquid.position.y = 0.34 * massScale;
                 const col = params.finalT > 70 ? '#f59e0b' : params.finalT > 45 ? '#38bdf8' : '#0ea5e9';
                 state.thermoTargetColor = new THREE.Color(col);
                 state.thermoTargetEmissive = new THREE.Color(params.finalT > 70 ? '#d97706' : '#0284c7');
@@ -2100,6 +2191,7 @@ function createLabScene(container, type, callbacks) {
             if (type !== 'osmosis') return;
             const isPlant = params.cellType === 'plant';
             if (state.osmosisWall) state.osmosisWall.visible = isPlant;
+            state.osmosisFlowDir = params.solution === 'hypotonic' ? 1 : params.solution === 'hypertonic' ? -1 : 0;
             state.osmosisTargetScale = params.solution === 'hypotonic' ? (isPlant ? 1.18 : 1.35) : params.solution === 'hypertonic' ? 0.72 : 1.0;
             if (state.osmosisCell) {
                 state.osmosisCell.material.color.set(isPlant ? '#6bd196' : '#f29eb0');
@@ -2121,8 +2213,14 @@ function createLabScene(container, type, callbacks) {
         setDigestion(params) {
             if (type !== 'digestion') return;
             state.digestActivity = params.activity;
-            state.digestTubes?.forEach((tube) => {
-                if (params.denatured) {
+            const activeIdx = params.enz === 'pepsin' ? 1 : params.enz === 'lipase' ? 2 : 0;
+            state.digestTubes?.forEach((tube, idx) => {
+                const isSelected = idx === activeIdx;
+                tube.scale.set(isSelected ? 1.15 : 0.92, isSelected ? 1.08 : 0.92, isSelected ? 1.15 : 0.92);
+                if (!isSelected) {
+                    tube.userData.targetColor = new THREE.Color('#1e293b');
+                    tube.userData.targetEmissive = new THREE.Color('#0f172a');
+                } else if (params.denatured) {
                     tube.userData.targetColor = new THREE.Color('#7f1d1d');
                     tube.userData.targetEmissive = new THREE.Color('#450a0a');
                 } else {
@@ -2135,30 +2233,37 @@ function createLabScene(container, type, callbacks) {
         setCirculation(params) {
             if (type !== 'circulation') return;
             state.circBpm = params.bpm;
+            const o2 = Number(params.o2 ?? 21);
+            const rbcColor = o2 < 16 ? '#9333ea' : o2 > 24 ? '#ff6b6b' : '#fca5a5';
+            state.circRbc?.forEach((item) => {
+                if (item.isArtery) item.mesh.material.color.set(rbcColor);
+            });
         },
         setMitosis(params) {
             if (type !== 'mitosis' || !state.mitosisChroms) return;
             const ph = params.phase;
+            const isMeiosis = params.divType === 'meiosis';
             state.mitosisChroms.forEach((ch, i) => {
                 const pair = Math.floor(i / 2);
                 const side = i % 2 === 0 ? -1 : 1;
+                const qy = isMeiosis && (ph === 'anaphase' || ph === 'telophase') ? (i < 4 ? 0.35 : -0.35) : (pair - 1.5) * (ph === 'telophase' ? 0.16 : 0.24);
                 if (ph === 'prophase') {
                     ch.userData.targetPos = new THREE.Vector3(side * 0.12 + Math.sin(i) * 0.25, (pair - 1.5) * 0.22, 0.1);
                     ch.userData.targetRot = i * 0.5;
                 } else if (ph === 'metaphase') {
-                    ch.userData.targetPos = new THREE.Vector3(side * 0.04, (pair - 1.5) * 0.28, 0.08);
+                    ch.userData.targetPos = new THREE.Vector3(side * (isMeiosis ? 0.12 : 0.04), (pair - 1.5) * 0.28, 0.08);
                     ch.userData.targetRot = 0;
                 } else if (ph === 'anaphase') {
-                    ch.userData.targetPos = new THREE.Vector3(side * 0.55, (pair - 1.5) * 0.24, 0.08);
+                    ch.userData.targetPos = new THREE.Vector3(side * 0.55, qy, 0.08);
                     ch.userData.targetRot = side * 0.25;
                 } else {
-                    ch.userData.targetPos = new THREE.Vector3(side * 0.72, (pair - 1.5) * 0.16, 0.08);
+                    ch.userData.targetPos = new THREE.Vector3(side * 0.72, qy, 0.08);
                     ch.userData.targetRot = i * 0.4;
                 }
             });
             state.mitosisTargetScale = new THREE.Vector3(
                 ph === 'telophase' ? 1.55 : ph === 'anaphase' ? 1.4 : 1.25,
-                ph === 'telophase' ? 0.78 : 0.95,
+                ph === 'telophase' ? (isMeiosis ? 1.15 : 0.78) : 0.95,
                 0.85
             );
         },
