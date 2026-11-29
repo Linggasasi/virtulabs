@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ExperimentController as AdminExperimentController;
 use App\Http\Controllers\Admin\MaterialController as AdminMaterialController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AiTutorController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardRedirectController;
@@ -11,6 +12,8 @@ use App\Http\Controllers\ExperimentController;
 use App\Http\Controllers\LaboratoryController;
 use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\MentorCallController;
+use App\Http\Controllers\QuizController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
 use App\Http\Controllers\VirtuLabController;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +22,25 @@ Route::get('/', LandingPageController::class)->name('home');
 
 Route::get('/virtulab', [VirtuLabController::class, 'index'])->name('virtulab.index');
 Route::get('/virtulab/lab/{slug}', [VirtuLabController::class, 'show'])->name('virtulab.lab');
+
+Route::prefix('quizzes')->name('quizzes.')->group(function () {
+    Route::get('/', [QuizController::class, 'index'])->name('index');
+    Route::get('/{quiz}', [QuizController::class, 'show'])->name('show');
+    Route::post('/{quiz}/submit', [QuizController::class, 'submit'])->name('submit');
+});
+
+Route::post('/ai-tutor/chat', [AiTutorController::class, 'chat'])
+    ->middleware('throttle:30,1')
+    ->name('ai-tutor.chat');
+
+Route::prefix('mentor-call')->name('mentor-call.')->group(function () {
+    Route::get('/', [MentorCallController::class, 'index'])->name('index');
+    Route::get('/pending', [MentorCallController::class, 'pending'])->name('pending');
+    Route::post('/rooms', [MentorCallController::class, 'store'])->name('store');
+    Route::get('/rooms/{roomCode}', [MentorCallController::class, 'show'])->name('show');
+    Route::post('/rooms/{roomCode}/signal', [MentorCallController::class, 'signal'])->name('signal');
+    Route::post('/rooms/{roomCode}/end', [MentorCallController::class, 'end'])->name('end');
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');

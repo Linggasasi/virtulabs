@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Material;
+use App\Models\Quiz;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class VirtuLabController extends Controller
@@ -83,6 +86,30 @@ class VirtuLabController extends Controller
             'steps' => ['Pilih konfigurasi seri atau paralel.', 'Atur tegangan sumber dan nilai resistor.', 'Periksa susunan komponen pada papan rangkaian.', 'Tutup sakelar untuk mengalirkan arus.', 'Bandingkan arus, hambatan total, dan daya pada setiap konfigurasi.'],
             'safety' => 'Simulasi menggunakan rangkaian DC ideal. Hambatan kabel, suhu komponen, dan toleransi resistor tidak diperhitungkan.',
         ],
+        'biology' => [
+            'slug' => 'biology',
+            'name' => 'Mikroskop & Struktur Sel',
+            'subject' => 'Biologi',
+            'eyebrow' => 'BIOLOGY LABORATORY',
+            'short' => 'Amati struktur sel tumbuhan dan sel hewan dengan mikroskop virtual, atur perbesaran, fokus, dan pewarnaan.',
+            'duration' => '15 menit',
+            'level' => 'Dasar–Menengah',
+            'accent' => '#3f9678',
+            'objective' => 'Mengenali organel utama sel eukariotik (nukleus, membran sel, dinding sel, dan kloroplas) serta memahami peran perbesaran dan pewarnaan mikroskop.',
+            'theory' => 'Sel adalah unit terkecil penyusun makhluk hidup. Sel tumbuhan memiliki dinding sel yang kaku dan kloroplas untuk fotosintesis, sedangkan sel hewan tidak memiliki dinding sel dan berbentuk lebih fleksibel. Untuk mengamati organel yang transparan, mikroskop cahaya memadukan lensa objektif dengan teknik pewarnaan seperti metilen biru.',
+            'concepts' => [
+                ['title' => 'Sel Tumbuhan vs Hewan', 'body' => 'Sel tumbuhan memiliki dinding sel dan kloroplas, sedangkan sel hewan tidak memilikinya.'],
+                ['title' => 'Perbesaran Total', 'body' => 'Perbesaran total adalah hasil kali lensa okuler (10×) dengan lensa objektif yang dipilih.'],
+                ['title' => 'Pewarnaan (Staining)', 'body' => 'Metilen biru atau iodin meningkatkan kontras nukleus dan dinding sel agar mudah diamati.'],
+            ],
+            'formulas' => [
+                ['label' => 'Perbesaran total', 'value' => 'M_total = M_okuler × M_objektif'],
+                ['label' => 'Skala mikrometer', 'value' => '1 mm = 1.000 µm'],
+                ['label' => 'Diameter sel rata-rata', 'value' => '10 µm – 100 µm'],
+            ],
+            'steps' => ['Pilih jenis preparat (Sel Tumbuhan atau Sel Hewan).', 'Tentukan perbesaran lensa objektif.', 'Atur ketajaman fokus mikrometer.', 'Aktifkan pewarnaan bila ingin memperjelas nukleus.', 'Klik Amati Preparat dan catat organel yang terlihat.'],
+            'safety' => 'Simulasi ini menggunakan model visual edukatif untuk pengamatan struktur sel dasar.',
+        ],
     ];
 
     public function index(): View
@@ -93,14 +120,144 @@ class VirtuLabController extends Controller
         ]);
     }
 
-    public function show(string $slug): View
+    public function show(Request $request, string $slug): View
     {
         abort_unless(array_key_exists($slug, $this->labs), 404);
 
-        return view('virtulab.lab', [
-            'lab' => $this->labs[$slug],
-            'labs' => $this->labs,
-            'pageTitle' => $this->labs[$slug]['name'],
+        $lab = $this->labs[$slug];
+        $lab['sim_mode'] = $lab['slug'];
+        $activeLaboratorySlug = null;
+        $materialQuizId = null;
+        $materialId = $request->integer('material');
+
+        if ($materialId > 0) {
+            $material = Material::query()
+                ->with(['laboratory', 'experiments'])
+                ->find($materialId);
+
+            if ($material) {
+                $experiment = $material->experiments->first();
+                $activeLaboratorySlug = $material->laboratory->slug;
+                $materialQuizId = Quiz::query()
+                    ->where('laboratory_id', $material->laboratory_id)
+                    ->where('title', 'Kuis: '.$material->title)
+                    ->value('id');
+                $lab['name'] = $material->title;
+                $lab['short'] = $material->description ?: $lab['short'];
+                $lab['subject'] = $material->laboratory->name;
+                $lab['eyebrow'] = strtoupper($material->laboratory->slug).' LABORATORY';
+                $lab['theory'] = $material->content;
+                $lab['objective'] = $experiment?->objectives ?: ($material->description ?: $lab['objective']);
+                $lab['back_url'] = route('laboratories.show', $material->laboratory->slug);
+                $lab['back_label'] = $material->laboratory->name;
+                $lab['sim_mode'] = $this->resolveSimulationMode($material->title, $experiment?->simulation_type ?? $lab['slug']);
+
+                $paragraphs = array_values(array_filter(
+                    array_map('trim', preg_split('/\R{2,}/', (string) $material->content) ?: [])
+                ));
+
+                if (count($paragraphs) > 0) {
+                    $lab['concepts'] = array_map(
+                        static function (string $paragraph, int $index): array {
+                            $lines = preg_split('/\R/', $paragraph) ?: [$paragraph];
+                            $heading = trim((string) ($lines[0] ?? ''));
+                            $title = mb_strlen($heading) <= 64
+                                ? rtrim($heading, ':')
+                                : 'Konsep '.str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT);
+                            $body = count($lines) > 1
+                                ? implode(' ', array_slice($lines, 1))
+                                : $paragraph;
+
+                            return [
+                                'title' => $title,
+                                'body' => $body,
+                            ];
+                        },
+                        array_slice($paragraphs, 0, 3),
+                        array_keys(array_slice($paragraphs, 0, 3))
+                    );
+                }
+
+                if ($experiment && $experiment->instructions) {
+                    $steps = array_values(array_filter(array_map(
+                        static fn (string $line): string => trim((string) preg_replace('/^\d+\.\s*/', '', trim($line))),
+                        preg_split('/\R/', $experiment->instructions) ?: []
+                    )));
+
+                    if (count($steps) > 0) {
+                        $lab['steps'] = $steps;
+                    }
+                }
+            }
+        }
+
+        $recentSubject = match ($activeLaboratorySlug ?? $slug) {
+            'fisika', 'physics' => 'physics',
+            'kimia', 'chemistry' => 'chemistry',
+            'biologi', 'biology' => 'biology',
+            'electrical' => 'electrical',
+            default => 'physics',
+        };
+
+        $currentUrl = $request->fullUrl();
+        $recentLabs = array_values(array_filter(
+            (array) $request->session()->get('recent_labs', []),
+            static fn (array $item): bool => ($item['url'] ?? '') !== $currentUrl
+        ));
+        array_unshift($recentLabs, [
+            'title' => $lab['name'],
+            'url' => $currentUrl,
+            'subject' => $recentSubject,
         ]);
+        $request->session()->put('recent_labs', array_slice($recentLabs, 0, 3));
+
+        return view('virtulab.lab', [
+            'lab' => $lab,
+            'labs' => $this->labs,
+            'pageTitle' => $lab['name'],
+            'activeLaboratorySlug' => $activeLaboratorySlug,
+            'materialQuizId' => $materialQuizId,
+        ]);
+    }
+
+    private function resolveSimulationMode(string $title, string $fallback): string
+    {
+        $lower = mb_strtolower($title);
+
+        if (str_contains($lower, 'newton') || str_contains($lower, 'gaya gesek')) {
+            return 'newton';
+        }
+        if (str_contains($lower, 'suhu') || str_contains($lower, 'kalor')) {
+            return 'thermo';
+        }
+        if (str_contains($lower, 'gelombang') || str_contains($lower, 'bunyi') || str_contains($lower, 'cahaya')) {
+            return 'waves';
+        }
+        if (str_contains($lower, 'elektrolit') || str_contains($lower, 'titrasi') || str_contains($lower, 'skala ph')) {
+            return 'ph';
+        }
+        if (str_contains($lower, 'struktur atom') || str_contains($lower, 'ikatan kimia')) {
+            return 'atom';
+        }
+        if (str_contains($lower, 'transpor membran') || str_contains($lower, 'osmosis')) {
+            return 'osmosis';
+        }
+        if (str_contains($lower, 'fotosintesis') || str_contains($lower, 'jaringan tumbuhan')) {
+            return 'photosynthesis';
+        }
+        if (str_contains($lower, 'pencernaan') || str_contains($lower, 'enzim')) {
+            return 'digestion';
+        }
+        if (str_contains($lower, 'peredaran darah') || str_contains($lower, 'respirasi')) {
+            return 'circulation';
+        }
+        if (str_contains($lower, 'pembelahan sel') || str_contains($lower, 'mitosis')) {
+            return 'mitosis';
+        }
+        if (str_contains($lower, 'genetika') || str_contains($lower, 'mendel') || str_contains($lower, 'ekosistem')) {
+            return 'genetics';
+        }
+
+        return $fallback;
     }
 }

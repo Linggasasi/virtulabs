@@ -5,39 +5,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Ruang belajar') · VirtuLabs</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/css/virtulab.css', 'resources/js/virtulab.js'])
 </head>
 <body class="vl-body antialiased">
     <div class="vl-app-shell">
         <aside class="vl-sidebar" id="vlSidebar">
             <a class="vl-brand" href="{{ route('home') }}">
-                <span class="vl-brand-mark"><i class="vl-icon vl-icon-flask"></i></span>
+                <span class="vl-brand-mark"><x-vl-logo variant="badge" class="size-full" /></span>
                 <span><strong>VirtuLabs</strong><small>INTERACTIVE SCIENCE LAB</small></span>
             </a>
 
-            <div class="vl-nav-label">WORKSPACE</div>
+            <div class="vl-sidebar-scroll">
+                <div class="vl-nav-label">WORKSPACE</div>
             <nav class="vl-nav" aria-label="Navigasi utama">
                 <a href="{{ auth()->check() ? route('dashboard') : route('home') }}"
+                    data-nav-fx="default"
                     class="vl-nav-link {{ request()->routeIs('dashboard', 'student.dashboard', 'admin.dashboard') ? 'is-active' : '' }}">
                     <i class="vl-icon vl-icon-grid"></i><span>Ringkasan</span>
                 </a>
 
                 @foreach ($navigationLaboratories as $navigationLaboratory)
                     @php
-                        $navIcon = match ($navigationLaboratory->slug) {
-                            'fisika' => 'vl-icon-atom',
-                            'kimia' => 'vl-icon-flask',
-                            default => 'vl-icon-lab',
+                        $currentLabSlug = $activeLaboratorySlug
+                            ?? request()->route('laboratory')?->slug
+                            ?? request()->route('material')?->laboratory?->slug
+                            ?? request()->route('experiment')?->laboratory?->slug;
+                        $isCurrentLab = $currentLabSlug === $navigationLaboratory->slug;
+                        $fxType = match ($navigationLaboratory->slug) {
+                            'fisika' => 'physics',
+                            'kimia' => 'chemistry',
+                            'biologi' => 'biology',
+                            default => 'default',
                         };
-                        $isCurrentLab = request()->routeIs('laboratories.show')
-                            && request()->route('laboratory')?->slug === $navigationLaboratory->slug;
                     @endphp
                     <a href="{{ route('laboratories.show', $navigationLaboratory->slug) }}"
+                        data-nav-fx="{{ $fxType }}"
                         class="vl-nav-link {{ $isCurrentLab ? 'is-active' : '' }}">
-                        <i class="vl-icon {{ $navIcon }}"></i>
+                        <x-vl-subject-icon :subject="$navigationLaboratory->slug" class="size-[18px] shrink-0" />
                         <span>{{ str_replace('Laboratorium ', '', $navigationLaboratory->name) }}</span>
                     </a>
                 @endforeach
@@ -52,25 +60,49 @@
                 @endauth
             </nav>
 
+            @php
+                $recentLabs = session('recent_labs', []);
+                $currentUrl = request()->fullUrl();
+            @endphp
+
             <div class="vl-nav-label vl-nav-label-spaced">SIMULASI 3D</div>
             <nav class="vl-nav" aria-label="Simulasi 3D Interaktif">
                 <a href="{{ route('virtulab.index') }}"
+                    data-nav-fx="default"
                     class="vl-nav-link {{ request()->routeIs('virtulab.index') ? 'is-active' : '' }}">
                     <i class="vl-icon vl-icon-book"></i><span>Katalog Lab 3D</span>
                 </a>
-                <a href="{{ route('virtulab.lab', 'physics') }}"
-                    class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'physics' ? 'is-active' : '' }}">
-                    <i class="vl-icon vl-icon-atom"></i><span>Gerak Parabola</span>
+            </nav>
+
+            @if (! empty($recentLabs))
+                <div class="vl-nav-label vl-nav-label-spaced">TERAKHIR DIBUKA</div>
+                <nav class="vl-nav" aria-label="Materi dan Simulasi Terakhir">
+                    @foreach ($recentLabs as $recentLab)
+                        <a href="{{ $recentLab['url'] }}"
+                            data-nav-fx="{{ $recentLab['subject'] ?? 'default' }}"
+                            title="{{ $recentLab['title'] }}"
+                            class="vl-nav-link {{ $currentUrl === $recentLab['url'] ? 'is-active' : '' }}">
+                            <x-vl-subject-icon :subject="$recentLab['subject'] ?? 'physics'" class="size-[18px] shrink-0" />
+                            <span class="truncate">{{ $recentLab['title'] }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+            @endif
+
+            <div class="vl-nav-label vl-nav-label-spaced">EVALUASI &amp; MENTOR</div>
+            <nav class="vl-nav" aria-label="Evaluasi dan Bimbingan">
+                <a href="{{ route('quizzes.index') }}"
+                    data-nav-fx="default"
+                    class="vl-nav-link {{ request()->routeIs('quizzes.*') ? 'is-active' : '' }}">
+                    <i class="vl-icon vl-icon-book"></i><span>Kuis &amp; Evaluasi</span>
                 </a>
-                <a href="{{ route('virtulab.lab', 'chemistry') }}"
-                    class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'chemistry' ? 'is-active' : '' }}">
-                    <i class="vl-icon vl-icon-flask"></i><span>Reaksi Asam–Basa</span>
-                </a>
-                <a href="{{ route('virtulab.lab', 'electrical') }}"
-                    class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'electrical' ? 'is-active' : '' }}">
-                    <i class="vl-icon vl-icon-bolt"></i><span>Rangkaian Listrik</span>
+                <a href="{{ route('mentor-call.index') }}"
+                    data-nav-fx="default"
+                    class="vl-nav-link {{ request()->routeIs('mentor-call.*') ? 'is-active' : '' }}">
+                    <i class="vl-icon vl-icon-signal"></i><span>Video Call Mentor</span>
                 </a>
             </nav>
+            </div>
 
             <div class="vl-sidebar-bottom">
                 <div class="vl-sidebar-note">
@@ -115,6 +147,9 @@
                 <div class="vl-topbar-actions">
                     <x-jakarta-clock variant="virtulab" />
                     <span class="vl-online"><span></span> LAB ONLINE</span>
+                    <button type="button" data-open-ai-tutor class="vl-button vl-button-soft !px-3 !py-2 !text-xs">
+                        <i class="vl-icon vl-icon-lightbulb"></i> Asisten AI
+                    </button>
                     <a href="{{ route('virtulab.index') }}" class="hidden rounded-xl border border-[#dce8e1] bg-[#edf6f0] px-3 py-2 text-xs font-bold text-[#347d6d] transition hover:bg-[#dff0e6] sm:inline-flex sm:items-center sm:gap-1.5">
                         <i class="vl-icon vl-icon-lab"></i> Ruang 3D
                     </a>
@@ -133,6 +168,7 @@
         </main>
     </div>
 
+    <x-ai-tutor-widget />
     <div class="vl-toast" id="vlToast" role="status" aria-live="polite"></div>
 </body>
 </html>

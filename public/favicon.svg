@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+    <defs>
+        <clipPath id="fav-flask">
+            <path d="M25.5 18.5V29L13.2 51.2C11.8 53.7 13.6 56.8 16.5 56.8H47.5C50.4 56.8 52.2 53.7 50.8 51.2L38.5 29V18.5H25.5Z"/>
+        </clipPath>
+    </defs>
+    <circle cx="32" cy="32" r="30.5" fill="#FFFFFF" stroke="#133856" stroke-width="3"/>
+    <g clip-path="url(#fav-flask)">
+        <rect x="10" y="37.5" width="44" height="22" fill="#278B89"/>
+        <path d="M23 57.5C23 50.5 41 48 41 40.5C41 35.5 26 33.5 26 29.5" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M41 57.5C41 50.5 23 48 23 40.5C23 35.5 38 33.5 38 29.5" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M25.5 53.5H38.5M26 46.5H38M26.5 39.5H37.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M23 57.5C23 50.5 41 48 41 40.5C41 35.5 26 33.5 26 29.5" stroke="#133856" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M41 57.5C41 50.5 23 48 23 40.5C23 35.5 38 33.5 38 29.5" stroke="#133856" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+    <path d="M25.5 18.5V29L13.2 51.2C11.8 53.7 13.6 56.8 16.5 56.8H47.5C50.4 56.8 52.2 53.7 50.8 51.2L38.5 29V18.5" stroke="#133856" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="22.5" y="13.5" width="19" height="5" rx="2.5" fill="#FFFFFF" stroke="#133856" stroke-width="2.6"/>
+    <circle cx="33.5" cy="24.5" r="2" fill="#278B89"/>
+    <circle cx="34" cy="7.5" r="2.4" fill="#278B89"/>
+    <circle cx="29" cy="10.2" r="1.4" fill="#278B89"/>
+</svg>
