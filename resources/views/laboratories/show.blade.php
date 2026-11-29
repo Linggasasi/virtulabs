@@ -70,7 +70,7 @@
                         <p class="mt-1 text-xs text-[#859795]">Materi resmi akan tampil di sini setelah ditambahkan administrator.</p>
                     </div>
                 @else
-                    <div class="mt-4 divide-y divide-[#f0f3f1]">
+                    <div class="mt-4 space-y-3">
                         @foreach ($materials as $index => $material)
                             @php
                                 $defaultSim = match ($laboratory->slug) {
@@ -80,19 +80,22 @@
                                     default => null,
                                 };
                                 $materialSimSlug = $material->experiments()->value('simulation_type') ?: $defaultSim;
+                                $materialUrl = $materialSimSlug
+                                    ? route('virtulab.lab', ['slug' => $materialSimSlug, 'material' => $material->id])
+                                    : route('materials.show', $material);
                             @endphp
-                            <article class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                            <a href="{{ $materialUrl }}" class="group flex items-center justify-between gap-4 rounded-2xl border border-[#e3ece8] bg-white/85 p-4 shadow-xs transition duration-150 hover:-translate-y-0.5 hover:border-[#9ec8ba] hover:bg-[#f4faf7] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#2c7e6d]/25">
                                 <div class="flex items-start gap-3.5 min-w-0">
-                                    <span class="vl-concept-number mt-0.5">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                                    <span class="vl-concept-number mt-0.5">{{ str_pad((string) (($materials->firstItem() ?? 1) + $index), 2, '0', STR_PAD_LEFT) }}</span>
                                     <div class="min-w-0">
-                                        <h3 class="font-bold text-[#18343a]">{{ $material->title }}</h3>
+                                        <h3 class="font-bold text-[#18343a] transition-colors group-hover:text-[#1d5d50]">{{ $material->title }}</h3>
                                         <p class="mt-1 text-xs leading-relaxed text-[#7d9294]">{{ $material->description ?: 'Pelajari konsep dan istilah penting pada topik ini.' }}</p>
                                     </div>
                                 </div>
-                                <a href="{{ $materialSimSlug ? route('virtulab.lab', ['slug' => $materialSimSlug, 'material' => $material->id]) : route('materials.show', $material) }}" class="vl-arrow-link shrink-0">
-                                    Mulai belajar <i class="vl-icon vl-icon-arrow"></i>
-                                </a>
-                            </article>
+                                <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#edf7f3] text-[#2c7e6d] transition duration-150 group-hover:translate-x-0.5 group-hover:bg-[#2c7e6d] group-hover:text-white" aria-hidden="true">
+                                    <i class="vl-icon vl-icon-arrow"></i>
+                                </span>
+                            </a>
                         @endforeach
                     </div>
                     @if ($materials->hasPages())
