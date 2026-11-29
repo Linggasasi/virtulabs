@@ -108,6 +108,7 @@
                 $visualKey = match ($laboratory->slug) {
                     'fisika' => 'physics',
                     'kimia' => 'chemistry',
+                    'biologi' => 'biology',
                     default => 'electrical',
                 };
                 $subjectLabel = str_replace('Laboratorium ', '', $laboratory->name);
@@ -122,6 +123,35 @@
                         <div class="physics-platform"></div><div class="physics-launcher"></div><div class="physics-ball"></div><div class="physics-target"></div>
                     @elseif ($visualKey === 'chemistry')
                         <div class="chem-bottle bottle-left"><span></span></div><div class="chem-beaker"><span></span></div><div class="chem-bottle bottle-right"><span></span></div>
+                    @elseif ($visualKey === 'biology')
+                        <svg viewBox="0 0 260 120" class="h-full w-full max-w-[240px]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Ovum (Sel Telur) -->
+                            <circle class="bio-ovum-ring" cx="166" cy="60" r="38" fill="rgba(255,255,255,0.55)" stroke="#5b9c83" stroke-width="2.5" stroke-dasharray="5 3"/>
+                            <g class="bio-ovum-core">
+                                <circle cx="166" cy="60" r="28" fill="rgba(167,224,200,0.65)" stroke="#3f856c" stroke-width="2.5"/>
+                                <circle cx="168" cy="58" r="11" fill="#2c6f59" fill-opacity="0.85"/>
+                                <circle cx="171" cy="55" r="3.5" fill="#bce4d6"/>
+                            </g>
+                            <!-- Spermatozoa menuju ovum (Fertilisasi) -->
+                            <g class="bio-sperm bio-sperm-a">
+                                <path d="M52 44C66 44 74 52 88 52C98 52 104 48 112 49" stroke="#2c6f59" stroke-width="2.2" stroke-linecap="round"/>
+                                <ellipse cx="116" cy="49.5" rx="6" ry="3.8" fill="#2c6f59"/>
+                            </g>
+                            <g class="bio-sperm bio-sperm-b">
+                                <path d="M40 65C56 65 66 59 82 61C94 62 102 63 114 61" stroke="#3f856c" stroke-width="2.4" stroke-linecap="round"/>
+                                <ellipse cx="119" cy="60.5" rx="6.5" ry="4" fill="#3f856c"/>
+                            </g>
+                            <g class="bio-sperm bio-sperm-c">
+                                <path d="M58 82C72 82 80 73 94 74C102 74.5 108 73 115 71" stroke="#5b9c83" stroke-width="2" stroke-linecap="round"/>
+                                <ellipse cx="119" cy="70.5" rx="5.5" ry="3.5" fill="#5b9c83"/>
+                            </g>
+                            <!-- Pembelahan zigot kecil di sudut -->
+                            <g class="bio-zygote">
+                                <circle cx="226" cy="34" r="10" fill="rgba(255,255,255,0.6)" stroke="#5b9c83" stroke-width="1.8"/>
+                                <circle cx="222" cy="34" r="4" fill="#3f856c" fill-opacity="0.75"/>
+                                <circle cx="230" cy="34" r="4" fill="#3f856c" fill-opacity="0.75"/>
+                            </g>
+                        </svg>
                     @else
                         <div class="circuit-board"><span class="circuit-line"></span><span class="circuit-resistor r-one"></span><span class="circuit-resistor r-two"></span><span class="circuit-bulb"></span></div>
                     @endif

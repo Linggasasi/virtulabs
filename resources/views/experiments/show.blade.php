@@ -4,9 +4,10 @@
 
 @section('content')
     @php
-        $simSlug = match ($experiment->laboratory->slug) {
+        $simSlug = $experiment->simulation_type ?: match ($experiment->laboratory->slug) {
             'fisika' => 'physics',
             'kimia' => 'chemistry',
+            'biologi' => 'biology',
             default => null,
         };
     @endphp
@@ -73,7 +74,7 @@
                 <div>
                     <strong>Simulasi 3D Interaktif</strong>
                     <p>Coba langsung ruang praktik virtual 3D untuk mengamati eksperimen secara visual.</p>
-                    <a href="{{ $simSlug ? route('virtulab.lab', $simSlug) : route('virtulab.index') }}" class="vl-button vl-button-primary vl-full">
+                    <a href="{{ $simSlug ? route('virtulab.lab', array_filter(['slug' => $simSlug, 'material' => $experiment->material_id, 'mode' => 'practice'])) : route('virtulab.index') }}" class="vl-button vl-button-primary vl-full">
                         Buka ruang praktik 3D <i class="vl-icon vl-icon-arrow-right"></i>
                     </a>
                 </div>

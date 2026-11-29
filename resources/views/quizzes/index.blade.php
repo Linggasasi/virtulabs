@@ -13,22 +13,30 @@
         <span class="vl-section-count">{{ str_pad((string) $quizzes->count(), 2, '0', STR_PAD_LEFT) }} KUIS</span>
     </div>
 
+    <div class="flex flex-wrap gap-2" id="quizFilterBar">
+        <button type="button" data-quiz-filter="all" class="vl-button vl-button-primary !px-4 !py-2 !text-xs">Semua ({{ $quizzes->count() }})</button>
+        <button type="button" data-quiz-filter="fisika" class="vl-button vl-button-soft !px-4 !py-2 !text-xs">Fisika</button>
+        <button type="button" data-quiz-filter="kimia" class="vl-button vl-button-soft !px-4 !py-2 !text-xs">Kimia</button>
+        <button type="button" data-quiz-filter="biologi" class="vl-button vl-button-soft !px-4 !py-2 !text-xs">Biologi</button>
+    </div>
+
     <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         @forelse ($quizzes as $quiz)
             @php
                 $isPreTest = str_contains(strtolower($quiz->title), 'pre-test');
+                $isMaterialQuiz = str_starts_with($quiz->title, 'Kuis:');
                 $record = $userBestScores->get($quiz->id);
                 $labSlug = $quiz->laboratory?->slug ?? 'fisika';
             @endphp
-            <article class="vl-glass flex flex-col justify-between p-6 transition hover:-translate-y-1">
+            <article data-quiz-lab="{{ $labSlug }}" class="vl-glass flex flex-col justify-between p-6 transition hover:-translate-y-1">
                 <div>
                     <div class="flex items-center justify-between gap-2">
                         <span class="vl-subject-pill inline-flex items-center gap-1.5">
                             <x-vl-subject-icon :subject="$labSlug" class="size-3.5" />
                             {{ str_replace('Laboratorium ', '', $quiz->laboratory?->name ?? 'Sains') }}
                         </span>
-                        <span class="rounded-full px-2.5 py-1 text-[10px] font-extrabold {{ $isPreTest ? 'bg-[#f7ebd6] text-[#9c7238]' : 'bg-[#dff2ea] text-[#1d5d50]' }}">
-                            {{ $isPreTest ? 'SEBELUM BELAJAR' : 'SETELAH BELAJAR' }}
+                        <span class="rounded-full px-2.5 py-1 text-[10px] font-extrabold {{ $isPreTest ? 'bg-[#f7ebd6] text-[#9c7238]' : ($isMaterialQuiz ? 'bg-[#e3eff8] text-[#285a84]' : 'bg-[#dff2ea] text-[#1d5d50]') }}">
+                            {{ $isPreTest ? 'SEBELUM BELAJAR' : ($isMaterialQuiz ? 'KUIS MATERI' : 'SETELAH BELAJAR') }}
                         </span>
                     </div>
 
@@ -62,4 +70,24 @@
         @endforelse
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const buttons = [...document.querySelectorAll('[data-quiz-filter]')];
+        const cards = [...document.querySelectorAll('[data-quiz-lab]')];
+        buttons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.quizFilter;
+                buttons.forEach((b) => {
+                    const active = b === btn;
+                    b.classList.toggle('vl-button-primary', active);
+                    b.classList.toggle('vl-button-soft', !active);
+                });
+                cards.forEach((card) => {
+                    card.hidden = target !== 'all' && card.dataset.quizLab !== target;
+                });
+            });
+        });
+    });
+</script>
 @endsection

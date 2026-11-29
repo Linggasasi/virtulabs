@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Material;
+use App\Models\Quiz;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class VirtuLabController extends Controller
@@ -117,14 +120,144 @@ class VirtuLabController extends Controller
         ]);
     }
 
-    public function show(string $slug): View
+    public function show(Request $request, string $slug): View
     {
         abort_unless(array_key_exists($slug, $this->labs), 404);
 
-        return view('virtulab.lab', [
-            'lab' => $this->labs[$slug],
-            'labs' => $this->labs,
-            'pageTitle' => $this->labs[$slug]['name'],
+        $lab = $this->labs[$slug];
+        $lab['sim_mode'] = $lab['slug'];
+        $activeLaboratorySlug = null;
+        $materialQuizId = null;
+        $materialId = $request->integer('material');
+
+        if ($materialId > 0) {
+            $material = Material::query()
+                ->with(['laboratory', 'experiments'])
+                ->find($materialId);
+
+            if ($material) {
+                $experiment = $material->experiments->first();
+                $activeLaboratorySlug = $material->laboratory->slug;
+                $materialQuizId = Quiz::query()
+                    ->where('laboratory_id', $material->laboratory_id)
+                    ->where('title', 'Kuis: '.$material->title)
+                    ->value('id');
+                $lab['name'] = $material->title;
+                $lab['short'] = $material->description ?: $lab['short'];
+                $lab['subject'] = $material->laboratory->name;
+                $lab['eyebrow'] = strtoupper($material->laboratory->slug).' LABORATORY';
+                $lab['theory'] = $material->content;
+                $lab['objective'] = $experiment?->objectives ?: ($material->description ?: $lab['objective']);
+                $lab['back_url'] = route('laboratories.show', $material->laboratory->slug);
+                $lab['back_label'] = $material->laboratory->name;
+                $lab['sim_mode'] = $this->resolveSimulationMode($material->title, $experiment?->simulation_type ?? $lab['slug']);
+
+                $paragraphs = array_values(array_filter(
+                    array_map('trim', preg_split('/\R{2,}/', (string) $material->content) ?: [])
+                ));
+
+                if (count($paragraphs) > 0) {
+                    $lab['concepts'] = array_map(
+                        static function (string $paragraph, int $index): array {
+                            $lines = preg_split('/\R/', $paragraph) ?: [$paragraph];
+                            $heading = trim((string) ($lines[0] ?? ''));
+                            $title = mb_strlen($heading) <= 64
+                                ? rtrim($heading, ':')
+                                : 'Konsep '.str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT);
+                            $body = count($lines) > 1
+                                ? implode(' ', array_slice($lines, 1))
+                                : $paragraph;
+
+                            return [
+                                'title' => $title,
+                                'body' => $body,
+                            ];
+                        },
+                        array_slice($paragraphs, 0, 3),
+                        array_keys(array_slice($paragraphs, 0, 3))
+                    );
+                }
+
+                if ($experiment && $experiment->instructions) {
+                    $steps = array_values(array_filter(array_map(
+                        static fn (string $line): string => trim((string) preg_replace('/^\d+\.\s*/', '', trim($line))),
+                        preg_split('/\R/', $experiment->instructions) ?: []
+                    )));
+
+                    if (count($steps) > 0) {
+                        $lab['steps'] = $steps;
+                    }
+                }
+            }
+        }
+
+        $recentSubject = match ($activeLaboratorySlug ?? $slug) {
+            'fisika', 'physics' => 'physics',
+            'kimia', 'chemistry' => 'chemistry',
+            'biologi', 'biology' => 'biology',
+            'electrical' => 'electrical',
+            default => 'physics',
+        };
+
+        $currentUrl = $request->fullUrl();
+        $recentLabs = array_values(array_filter(
+            (array) $request->session()->get('recent_labs', []),
+            static fn (array $item): bool => ($item['url'] ?? '') !== $currentUrl
+        ));
+        array_unshift($recentLabs, [
+            'title' => $lab['name'],
+            'url' => $currentUrl,
+            'subject' => $recentSubject,
         ]);
+        $request->session()->put('recent_labs', array_slice($recentLabs, 0, 3));
+
+        return view('virtulab.lab', [
+            'lab' => $lab,
+            'labs' => $this->labs,
+            'pageTitle' => $lab['name'],
+            'activeLaboratorySlug' => $activeLaboratorySlug,
+            'materialQuizId' => $materialQuizId,
+        ]);
+    }
+
+    private function resolveSimulationMode(string $title, string $fallback): string
+    {
+        $lower = mb_strtolower($title);
+
+        if (str_contains($lower, 'newton') || str_contains($lower, 'gaya gesek')) {
+            return 'newton';
+        }
+        if (str_contains($lower, 'suhu') || str_contains($lower, 'kalor')) {
+            return 'thermo';
+        }
+        if (str_contains($lower, 'gelombang') || str_contains($lower, 'bunyi') || str_contains($lower, 'cahaya')) {
+            return 'waves';
+        }
+        if (str_contains($lower, 'elektrolit') || str_contains($lower, 'titrasi') || str_contains($lower, 'skala ph')) {
+            return 'ph';
+        }
+        if (str_contains($lower, 'struktur atom') || str_contains($lower, 'ikatan kimia')) {
+            return 'atom';
+        }
+        if (str_contains($lower, 'transpor membran') || str_contains($lower, 'osmosis')) {
+            return 'osmosis';
+        }
+        if (str_contains($lower, 'fotosintesis') || str_contains($lower, 'jaringan tumbuhan')) {
+            return 'photosynthesis';
+        }
+        if (str_contains($lower, 'pencernaan') || str_contains($lower, 'enzim')) {
+            return 'digestion';
+        }
+        if (str_contains($lower, 'peredaran darah') || str_contains($lower, 'respirasi')) {
+            return 'circulation';
+        }
+        if (str_contains($lower, 'pembelahan sel') || str_contains($lower, 'mitosis')) {
+            return 'mitosis';
+        }
+        if (str_contains($lower, 'genetika') || str_contains($lower, 'mendel') || str_contains($lower, 'ekosistem')) {
+            return 'genetics';
+        }
+
+        return $fallback;
     }
 }

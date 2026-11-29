@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             LaboratorySeeder::class,
             LearningContentSeeder::class,
             QuizSeeder::class,
+            MaterialQuizSeeder::class,
         ]);
     }
 }

@@ -7,53 +7,40 @@
 @if ($variant === 'badge')
     <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" {{ $attributes->merge(['class' => $class]) }} aria-hidden="true">
         <defs>
-            <path id="{{ $uid }}-top" d="M 16,60 A 44,44 0 1,1 104,60" />
-            <path id="{{ $uid }}-bot" d="M 12,62 A 48,48 0 1,0 108,62" />
             <clipPath id="{{ $uid }}-flask">
                 <path d="M53.5 43.5V54L41.2 76.2C39.8 78.7 41.6 81.8 44.5 81.8H75.5C78.4 81.8 80.2 78.7 78.8 76.2L66.5 54V43.5H53.5Z"/>
             </clipPath>
         </defs>
 
-        <!-- Clean white seal background -->
+        <!-- Clean white badge background without text -->
         <circle cx="60" cy="60" r="57" fill="#FFFFFF"/>
         <circle cx="60" cy="60" r="55.5" stroke="#133856" stroke-width="3.2"/>
-        <circle cx="60" cy="60" r="33.5" stroke="#133856" stroke-width="2.2"/>
 
-        <!-- Curved seal typography -->
-        <text fill="#133856" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="13.5" font-weight="800" letter-spacing="2.2">
-            <textPath href="#{{ $uid }}-top" startOffset="50%" text-anchor="middle">VIRTULABS</textPath>
-        </text>
-        <text fill="#133856" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="8" font-weight="800" letter-spacing="1.2">
-            <textPath href="#{{ $uid }}-bot" startOffset="50%" text-anchor="middle">INTERACTIVE SCIENCE LAB</textPath>
-        </text>
+        <g transform="translate(60 60) scale(1.36) translate(-60 -58)">
+            <!-- Teal liquid inside flask -->
+            <g clip-path="url(#{{ $uid }}-flask)">
+                <rect x="38" y="62.5" width="44" height="22" fill="#278B89"/>
+            </g>
 
-        <!-- Left & right 4-point stars -->
-        <path d="M14.5 55.5L15.8 58.7L19 60L15.8 61.3L14.5 64.5L13.2 61.3L10 60L13.2 58.7Z" fill="#133856"/>
-        <path d="M105.5 55.5L106.8 58.7L110 60L106.8 61.3L105.5 64.5L104.2 61.3L101 60L104.2 58.7Z" fill="#133856"/>
+            <!-- DNA Double Helix inside flask -->
+            <g clip-path="url(#{{ $uid }}-flask)">
+                <path d="M51 82.5C51 75.5 69 73 69 65.5C69 60.5 54 58.5 54 54.5" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
+                <path d="M69 82.5C69 75.5 51 73 51 65.5C51 60.5 66 58.5 66 54.5" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
+                <path d="M53.5 78.5H66.5M54 71.5H66M54.5 64.5H65.5M56 58.5H64" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M51 82.5C51 75.5 69 73 69 65.5C69 60.5 54 58.5 54 54.5" stroke="#133856" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M69 82.5C69 75.5 51 73 51 65.5C51 60.5 66 58.5 66 54.5" stroke="#133856" stroke-width="2.1" stroke-linecap="round"/>
+            </g>
 
-        <!-- Teal liquid inside flask -->
-        <g clip-path="url(#{{ $uid }}-flask)">
-            <rect x="38" y="62.5" width="44" height="22" fill="#278B89"/>
+            <!-- Flask outline & rounded rim -->
+            <path d="M53.5 43.5V54L41.2 76.2C39.8 78.7 41.6 81.8 44.5 81.8H75.5C78.4 81.8 80.2 78.7 78.8 76.2L66.5 54V43.5" stroke="#133856" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="50.5" y="38.5" width="19" height="5" rx="2.5" fill="#FFFFFF" stroke="#133856" stroke-width="2.6"/>
+
+            <!-- Rising bubbles -->
+            <circle cx="61.5" cy="49.5" r="2.1" fill="#278B89"/>
+            <circle cx="57.5" cy="53.5" r="1.4" fill="#278B89"/>
+            <circle cx="62" cy="31.5" r="2.5" fill="#278B89"/>
+            <circle cx="57" cy="34.5" r="1.5" fill="#278B89"/>
         </g>
-
-        <!-- DNA Double Helix inside flask -->
-        <g clip-path="url(#{{ $uid }}-flask)">
-            <path d="M51 82.5C51 75.5 69 73 69 65.5C69 60.5 54 58.5 54 54.5" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
-            <path d="M69 82.5C69 75.5 51 73 51 65.5C51 60.5 66 58.5 66 54.5" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
-            <path d="M53.5 78.5H66.5M54 71.5H66M54.5 64.5H65.5M56 58.5H64" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M51 82.5C51 75.5 69 73 69 65.5C69 60.5 54 58.5 54 54.5" stroke="#133856" stroke-width="2.1" stroke-linecap="round"/>
-            <path d="M69 82.5C69 75.5 51 73 51 65.5C51 60.5 66 58.5 66 54.5" stroke="#133856" stroke-width="2.1" stroke-linecap="round"/>
-        </g>
-
-        <!-- Flask outline & rounded rim -->
-        <path d="M53.5 43.5V54L41.2 76.2C39.8 78.7 41.6 81.8 44.5 81.8H75.5C78.4 81.8 80.2 78.7 78.8 76.2L66.5 54V43.5" stroke="#133856" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="50.5" y="38.5" width="19" height="5" rx="2.5" fill="#FFFFFF" stroke="#133856" stroke-width="2.6"/>
-
-        <!-- Rising bubbles -->
-        <circle cx="61.5" cy="49.5" r="2.1" fill="#278B89"/>
-        <circle cx="57.5" cy="53.5" r="1.4" fill="#278B89"/>
-        <circle cx="62" cy="31.5" r="2.5" fill="#278B89"/>
-        <circle cx="57" cy="34.5" r="1.5" fill="#278B89"/>
     </svg>
 @elseif ($variant === 'orbit')
     <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" {{ $attributes->merge(['class' => $class]) }} aria-hidden="true">

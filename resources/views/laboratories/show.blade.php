@@ -69,6 +69,15 @@
                 @else
                     <div class="mt-4 divide-y divide-[#f0f3f1]">
                         @foreach ($materials as $index => $material)
+                            @php
+                                $defaultSim = match ($laboratory->slug) {
+                                    'fisika' => 'physics',
+                                    'kimia' => 'chemistry',
+                                    'biologi' => 'biology',
+                                    default => null,
+                                };
+                                $materialSimSlug = $material->experiments()->value('simulation_type') ?: $defaultSim;
+                            @endphp
                             <article class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                                 <div class="flex items-start gap-3.5 min-w-0">
                                     <span class="vl-concept-number mt-0.5">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
@@ -77,7 +86,7 @@
                                         <p class="mt-1 text-xs leading-relaxed text-[#7d9294]">{{ $material->description ?: 'Pelajari konsep dan istilah penting pada topik ini.' }}</p>
                                     </div>
                                 </div>
-                                <a href="{{ route('materials.show', $material) }}" class="vl-arrow-link shrink-0">
+                                <a href="{{ $materialSimSlug ? route('virtulab.lab', ['slug' => $materialSimSlug, 'material' => $material->id]) : route('materials.show', $material) }}" class="vl-arrow-link shrink-0">
                                     Mulai belajar <i class="vl-icon vl-icon-arrow"></i>
                                 </a>
                             </article>

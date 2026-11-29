@@ -19,7 +19,8 @@
                 <span><strong>VirtuLabs</strong><small>INTERACTIVE SCIENCE LAB</small></span>
             </a>
 
-            <div class="vl-nav-label">WORKSPACE</div>
+            <div class="vl-sidebar-scroll">
+                <div class="vl-nav-label">WORKSPACE</div>
             <nav class="vl-nav" aria-label="Navigasi utama">
                 <a href="{{ auth()->check() ? route('dashboard') : route('home') }}"
                     data-nav-fx="default"
@@ -29,8 +30,11 @@
 
                 @foreach ($navigationLaboratories as $navigationLaboratory)
                     @php
-                        $isCurrentLab = request()->routeIs('laboratories.show')
-                            && request()->route('laboratory')?->slug === $navigationLaboratory->slug;
+                        $currentLabSlug = $activeLaboratorySlug
+                            ?? request()->route('laboratory')?->slug
+                            ?? request()->route('material')?->laboratory?->slug
+                            ?? request()->route('experiment')?->laboratory?->slug;
+                        $isCurrentLab = $currentLabSlug === $navigationLaboratory->slug;
                         $fxType = match ($navigationLaboratory->slug) {
                             'fisika' => 'physics',
                             'kimia' => 'chemistry',
@@ -56,6 +60,11 @@
                 @endauth
             </nav>
 
+            @php
+                $recentLabs = session('recent_labs', []);
+                $currentUrl = request()->fullUrl();
+            @endphp
+
             <div class="vl-nav-label vl-nav-label-spaced">SIMULASI 3D</div>
             <nav class="vl-nav" aria-label="Simulasi 3D Interaktif">
                 <a href="{{ route('virtulab.index') }}"
@@ -63,26 +72,25 @@
                     class="vl-nav-link {{ request()->routeIs('virtulab.index') ? 'is-active' : '' }}">
                     <i class="vl-icon vl-icon-book"></i><span>Katalog Lab 3D</span>
                 </a>
-                <a href="{{ route('virtulab.lab', 'physics') }}"
-                    data-nav-fx="physics"
-                    class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'physics' ? 'is-active' : '' }}">
-                    <x-vl-subject-icon subject="physics" class="size-[18px] shrink-0" /><span>Gerak Parabola</span>
-                </a>
-                <a href="{{ route('virtulab.lab', 'chemistry') }}"
-                    data-nav-fx="chemistry"
-                    class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'chemistry' ? 'is-active' : '' }}">
-                    <x-vl-subject-icon subject="chemistry" class="size-[18px] shrink-0" /><span>Reaksi Asam–Basa</span>
-                </a>
-                <a href="{{ route('virtulab.lab', 'electrical') }}"
-                    data-nav-fx="electrical"
-                    class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'electrical' ? 'is-active' : '' }}">
-                    <x-vl-subject-icon subject="electrical" class="size-[18px] shrink-0" /><span>Rangkaian Listrik</span>
-                </a>
-                <a href="{{ route('virtulab.lab', 'biology') }}"
-                    data-nav-fx="biology"
-                    class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'biology' ? 'is-active' : '' }}">
-                    <x-vl-subject-icon subject="biology" class="size-[18px] shrink-0" /><span>Mikroskop &amp; Sel</span>
-                </a>
+            </nav>
+
+            @if (! empty($recentLabs))
+                <div class="vl-nav-label vl-nav-label-spaced">TERAKHIR DIBUKA</div>
+                <nav class="vl-nav" aria-label="Materi dan Simulasi Terakhir">
+                    @foreach ($recentLabs as $recentLab)
+                        <a href="{{ $recentLab['url'] }}"
+                            data-nav-fx="{{ $recentLab['subject'] ?? 'default' }}"
+                            title="{{ $recentLab['title'] }}"
+                            class="vl-nav-link {{ $currentUrl === $recentLab['url'] ? 'is-active' : '' }}">
+                            <x-vl-subject-icon :subject="$recentLab['subject'] ?? 'physics'" class="size-[18px] shrink-0" />
+                            <span class="truncate">{{ $recentLab['title'] }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+            @endif
+
+            <div class="vl-nav-label vl-nav-label-spaced">EVALUASI &amp; MENTOR</div>
+            <nav class="vl-nav" aria-label="Evaluasi dan Bimbingan">
                 <a href="{{ route('quizzes.index') }}"
                     data-nav-fx="default"
                     class="vl-nav-link {{ request()->routeIs('quizzes.*') ? 'is-active' : '' }}">
@@ -94,6 +102,7 @@
                     <i class="vl-icon vl-icon-signal"></i><span>Video Call Mentor</span>
                 </a>
             </nav>
+            </div>
 
             <div class="vl-sidebar-bottom">
                 <div class="vl-sidebar-note">
