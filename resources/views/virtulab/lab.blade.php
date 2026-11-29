@@ -193,6 +193,9 @@
                 <a href="{{ ! empty($materialQuizId) ? route('quizzes.show', $materialQuizId) : route('quizzes.index') }}" class="vl-button vl-button-soft vl-full">
                     <i class="vl-icon vl-icon-book"></i> {{ ! empty($materialQuizId) ? 'Kuis Materi Ini' : 'Uji Pemahaman (Kuis)' }}
                 </a>
+                <a href="#studentJitsiWidget" class="vl-button vl-button-primary vl-full">
+                    <i class="vl-icon vl-icon-signal"></i> Bertemu Guru Pembimbing
+                </a>
                 <a href="{{ route('mentor-call.index', ['topic' => $lab['subject'].' · '.$lab['name']]) }}" class="vl-button vl-button-outline vl-full">
                     <i class="vl-icon vl-icon-signal"></i> Kesulitan? Video Call Mentor
                 </a>
@@ -204,6 +207,8 @@
         <section class="vl-worksheet"><div class="vl-worksheet-heading"><span class="vl-worksheet-icon"><i class="vl-icon vl-icon-notebook"></i></span><div><h3>Lembar kerja eksperimen</h3><p>Catat prediksi dan kesimpulan berdasarkan hasil pengamatan.</p></div></div><div class="vl-worksheet-fields"><label>Prediksi awal<textarea id="experimentPrediction" rows="3" placeholder="Apa yang kamu perkirakan akan terjadi jika variabel diubah?"></textarea></label><label>Kesimpulan<textarea id="experimentConclusion" rows="3" placeholder="Tuliskan hasil pengamatan dan kesimpulanmu setelah eksperimen."></textarea></label></div><div class="vl-worksheet-actions"><span class="vl-save-status" id="worksheetStatus">Catatan tersimpan lokal di browser.</span><button class="vl-button vl-button-outline" id="saveWorksheet"><i class="vl-icon vl-icon-save"></i> Simpan catatan</button></div></section>
         <p class="vl-safety-note"><i class="vl-icon vl-icon-info"></i>{{ $lab['safety'] }}</p>
     </section>
+
+    <x-jitsi-student-call :topic="$lab['subject'].' · '.$lab['name']" />
 </div>
 
 <script type="application/json" id="vlLabData">@json($lab)</script>

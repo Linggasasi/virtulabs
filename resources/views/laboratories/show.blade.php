@@ -17,7 +17,6 @@
             ],
             default => [],
         };
-        $defaultJitsiRoom = 'VirtuLabs-Kelas-'.ucfirst($laboratory->slug);
     @endphp
 
     <div class="vl-lab-heading">
@@ -52,26 +51,6 @@
             </div>
         </div>
     @endif
-
-    <section id="jitsiClassSection" hidden class="mb-7 rounded-[22px] border border-white/90 bg-white/80 p-5 shadow-lg backdrop-blur-xl">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#d5e5df] pb-3.5">
-            <div>
-                <div class="vl-eyebrow"><span class="vl-eyebrow-line"></span>KELAS DARING · JITSI MEET</div>
-                <h2 class="mt-1 text-lg font-bold text-[#18343a]">
-                    Ruang Daring {{ $laboratory->name }} · <span id="jitsiActiveRoomLabel" class="font-mono text-sm text-[#2c7e6d]">{{ $defaultJitsiRoom }}</span>
-                </h2>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <a id="jitsiTabLink" href="https://meet.jit.si/{{ $defaultJitsiRoom }}" target="_blank" rel="noopener noreferrer" class="vl-button vl-button-outline !py-2 !px-3.5 !text-xs">
-                    Buka di Tab Baru <i class="vl-icon vl-icon-arrow-right"></i>
-                </a>
-                <button type="button" id="jitsiLeaveBtn" class="rounded-[13px] bg-rose-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-rose-700">
-                    Keluar Kelas
-                </button>
-            </div>
-        </div>
-        <div id="jitsiContainer" class="h-[520px] w-full overflow-hidden rounded-2xl border border-[#243c41] bg-[#0f1d20]"></div>
-    </section>
 
     <div class="vl-theory-layout">
         <div class="space-y-6">
@@ -193,111 +172,17 @@
             <div class="vl-formula-card">
                 <div class="vl-aside-heading">
                     <span class="vl-aside-icon"><i class="vl-icon vl-icon-signal"></i></span>
-                    <span><strong>Kelas Daring (Jitsi)</strong><small>Diskusi &amp; praktikum live</small></span>
+                    <span><strong>Bimbingan Daring</strong><small>Konsultasi live via Jitsi Meet</small></span>
                 </div>
-                <div class="mt-3 space-y-2.5">
-                    <div>
-                        <label for="jitsiRoomInput" class="mb-1 block text-[11px] font-bold text-[#24474d]">Kode / Nama Ruang Jitsi</label>
-                        <input id="jitsiRoomInput" type="text" value="{{ $defaultJitsiRoom }}" placeholder="VirtuLabs-Kelas-{{ ucfirst($laboratory->slug) }}"
-                            class="vl-glass-input w-full px-3 py-2 font-mono text-xs font-semibold outline-none">
-                    </div>
-                    <button type="button" id="jitsiJoinBtn" class="vl-button vl-button-primary vl-full">
-                        <i class="vl-icon vl-icon-signal"></i> Masuk Kelas Daring
-                    </button>
-                    <a id="jitsiExternalLink" href="https://meet.jit.si/{{ $defaultJitsiRoom }}" target="_blank" rel="noopener noreferrer" class="vl-button vl-button-outline vl-full">
-                        Buka Jitsi di Tab Baru <i class="vl-icon vl-icon-arrow-right"></i>
+                <p class="mt-3 text-xs leading-relaxed text-[#5a7475]">Butuh bantuan atau ingin diskusi langsung dengan guru pembimbing saat belajar {{ $laboratory->name }}?</p>
+                <div class="mt-3">
+                    <a href="#studentJitsiWidget" class="vl-button vl-button-primary vl-full">
+                        <i class="vl-icon vl-icon-signal"></i> Bertemu Guru Pembimbing
                     </a>
                 </div>
             </div>
         </aside>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const section = document.getElementById('jitsiClassSection');
-            const container = document.getElementById('jitsiContainer');
-            const roomInput = document.getElementById('jitsiRoomInput');
-            const activeRoomLabel = document.getElementById('jitsiActiveRoomLabel');
-            const joinBtn = document.getElementById('jitsiJoinBtn');
-            const leaveBtn = document.getElementById('jitsiLeaveBtn');
-            const externalLink = document.getElementById('jitsiExternalLink');
-            const tabLink = document.getElementById('jitsiTabLink');
-            const displayName = @json(auth()->user()?->name ?? 'Siswa VirtuLabs');
-            let jitsiApi = null;
-
-            const sanitizeRoom = (raw) => {
-                const cleaned = (raw || '').trim().replace(/[^a-zA-Z0-9_-]/g, '-');
-                return cleaned || @json($defaultJitsiRoom);
-            };
-
-            const syncLinks = () => {
-                const room = sanitizeRoom(roomInput?.value);
-                const url = `https://meet.jit.si/${encodeURIComponent(room)}`;
-                if (externalLink) externalLink.href = url;
-                if (tabLink) tabLink.href = url;
-                if (activeRoomLabel) activeRoomLabel.textContent = room;
-                return room;
-            };
-
-            const disposeJitsi = () => {
-                if (jitsiApi) {
-                    try { jitsiApi.dispose(); } catch (_) {}
-                    jitsiApi = null;
-                }
-                if (container) container.innerHTML = '';
-                if (section) section.hidden = true;
-            };
-
-            const mountJitsi = (room) => {
-                disposeJitsi();
-                if (!section || !container) return;
-                section.hidden = false;
-                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-                const startEmbed = () => {
-                    if (typeof window.JitsiMeetExternalAPI === 'function') {
-                        jitsiApi = new window.JitsiMeetExternalAPI('meet.jit.si', {
-                            roomName: room,
-                            width: '100%',
-                            height: 520,
-                            parentNode: container,
-                            userInfo: { displayName },
-                            configOverwrite: {
-                                prejoinPageEnabled: false,
-                                disableDeepLinking: true,
-                            },
-                            interfaceConfigOverwrite: {
-                                SHOW_JITSI_WATERMARK: false,
-                            },
-                        });
-                        jitsiApi.addListener('readyToClose', disposeJitsi);
-                    } else {
-                        const iframe = document.createElement('iframe');
-                        iframe.src = `https://meet.jit.si/${encodeURIComponent(room)}#userInfo.displayName=%22${encodeURIComponent(displayName)}%22`;
-                        iframe.allow = 'camera; microphone; fullscreen; display-capture; autoplay';
-                        iframe.className = 'h-full w-full border-0';
-                        container.appendChild(iframe);
-                    }
-                };
-
-                if (typeof window.JitsiMeetExternalAPI === 'function') {
-                    startEmbed();
-                } else {
-                    const script = document.createElement('script');
-                    script.src = 'https://meet.jit.si/external_api.js';
-                    script.async = true;
-                    script.onload = startEmbed;
-                    script.onerror = startEmbed;
-                    document.head.appendChild(script);
-                }
-            };
-
-            roomInput?.addEventListener('input', syncLinks);
-            joinBtn?.addEventListener('click', () => {
-                const room = syncLinks();
-                mountJitsi(room);
-            });
-            leaveBtn?.addEventListener('click', disposeJitsi);
-        });
-    </script>
+    <x-jitsi-student-call :topic="$laboratory->name" />
 @endsection

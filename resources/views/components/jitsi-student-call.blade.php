@@ -3,9 +3,9 @@
 <section class="vl-glass mt-6 p-6" id="studentJitsiWidget">
     <div class="flex flex-col gap-3 border-b border-[#cde0d9] pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <div class="vl-eyebrow"><span class="vl-eyebrow-line"></span>PANGGILAN ADMIN · JITSI MEET</div>
-            <h2 class="mt-1 text-lg font-bold text-[#132a2e]">Panggil Admin / Mentor ke Ruang Jitsi</h2>
-            <p class="mt-0.5 text-xs text-[#5a7475]">Mulai panggilan masuk ke dashboard Admin; Anda akan otomatis terhubung ke ruang Jitsi saat Admin menerima.</p>
+            <div class="vl-eyebrow"><span class="vl-eyebrow-line"></span>BIMBINGAN DARING · JITSI MEET</div>
+            <h2 class="mt-1 text-lg font-bold text-[#132a2e]">Bertemu Guru Pembimbing</h2>
+            <p class="mt-0.5 text-xs text-[#5a7475]">Kirim permintaan panggilan ke dashboard Guru/Admin; Anda akan otomatis masuk ke ruang Jitsi saat panggilan diterima.</p>
         </div>
         <span id="sjStatusPill" class="rounded-full bg-[#e2f5ec] px-3 py-1 text-[11px] font-bold text-[#1d5d50]">
             SIAP MEMANGGIL
@@ -31,7 +31,7 @@
         </div>
         <div class="sm:col-span-3">
             <button type="submit" id="sjStartBtn" class="vl-button vl-button-primary">
-                <i class="vl-icon vl-icon-signal"></i> Panggil Admin via Jitsi Meet
+                <i class="vl-icon vl-icon-signal"></i> Bertemu Guru Pembimbing
             </button>
         </div>
     </form>

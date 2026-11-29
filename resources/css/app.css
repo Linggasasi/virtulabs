@@ -57,7 +57,7 @@
 }
 
 .vl-icon-signal {
-    @apply icon-[hugeicons--full-signal];
+    @apply icon-[hugeicons--video-01];
 }
 
 .vl-icon-target {

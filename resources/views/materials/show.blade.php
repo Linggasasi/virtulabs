@@ -142,6 +142,8 @@
         </aside>
     </div>
 
+    <x-jitsi-student-call :topic="$material->laboratory->name.' · '.$material->title" />
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const tabs = [...document.querySelectorAll('[data-material-mode]')];
