@@ -20,6 +20,23 @@ class AiTutorService
         string $contextContent = '',
         array $history = [],
     ): array {
+        $snifoxKey = (string) config('services.snifoxai.key', '');
+        if ($snifoxKey !== '') {
+            $reply = $this->askOpenAiCompatible(
+                $snifoxKey,
+                (string) config('services.snifoxai.base_url', 'https://core.snifoxai.com/v1'),
+                (string) config('services.snifoxai.model', 'anthropic/claude-opus-4.6'),
+                $message,
+                $contextTitle,
+                $contextContent,
+                $history,
+                'SnifoxAI',
+            );
+            if ($reply !== null) {
+                return ['reply' => $reply, 'mode' => 'snifoxai'];
+            }
+        }
+
         $geminiKey = (string) config('services.gemini.key', '');
         if ($geminiKey !== '') {
             $reply = $this->askGemini($geminiKey, $message, $contextTitle, $contextContent, $history);
@@ -111,8 +128,32 @@ class AiTutorService
         string $contextContent,
         array $history,
     ): ?string {
+        return $this->askOpenAiCompatible(
+            $apiKey,
+            'https://api.openai.com/v1',
+            (string) config('services.openai.model', 'gpt-4o-mini'),
+            $message,
+            $contextTitle,
+            $contextContent,
+            $history,
+            'OpenAI',
+        );
+    }
+
+    /**
+     * @param  array<int, array{role: string, content: string}>  $history
+     */
+    private function askOpenAiCompatible(
+        string $apiKey,
+        string $baseUrl,
+        string $model,
+        string $message,
+        string $contextTitle,
+        string $contextContent,
+        array $history,
+        string $provider,
+    ): ?string {
         try {
-            $model = (string) config('services.openai.model', 'gpt-4o-mini');
             $messages = [
                 ['role' => 'system', 'content' => $this->buildSystemPrompt($contextTitle, $contextContent)],
             ];
@@ -127,7 +168,7 @@ class AiTutorService
 
             $response = $this->httpClient(20)
                 ->withToken($apiKey)
-                ->post('https://api.openai.com/v1/chat/completions', [
+                ->post(rtrim($baseUrl, '/').'/chat/completions', [
                     'model' => $model,
                     'messages' => $messages,
                     'temperature' => 0.4,
@@ -135,13 +176,29 @@ class AiTutorService
                 ]);
 
             if (! $response->successful()) {
+                Log::warning('AI chat completions API returned non-success status', [
+                    'provider' => $provider,
+                    'status' => $response->status(),
+                    'body' => Str::limit($response->body(), 300),
+                ]);
+
                 return null;
             }
 
             $text = $response->json('choices.0.message.content');
+            if (! is_string($text) || trim($text) === '') {
+                Log::warning('AI chat completions API returned an empty reply', ['provider' => $provider]);
 
-            return is_string($text) && trim($text) !== '' ? trim($text) : null;
-        } catch (Throwable) {
+                return null;
+            }
+
+            return trim($text);
+        } catch (Throwable $e) {
+            Log::warning('AI chat completions API request failed', [
+                'provider' => $provider,
+                'error' => $e->getMessage(),
+            ]);
+
             return null;
         }
     }

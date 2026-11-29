@@ -35,6 +35,12 @@ return [
         ],
     ],
 
+    'snifoxai' => [
+        'key' => env('SNIFOXAI_API_KEY'),
+        'base_url' => env('SNIFOXAI_BASE_URL', 'https://core.snifoxai.com/v1'),
+        'model' => env('SNIFOXAI_MODEL', 'anthropic/claude-opus-4.6'),
+    ],
+
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),
         'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
