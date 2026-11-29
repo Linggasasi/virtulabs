@@ -181,5 +181,7 @@
             </div>
         </aside>
     </div>
+
+    <x-jitsi-student-call :topic="$initialTopic ?: 'Konsultasi Praktikum Sains'" />
 </div>
 @endsection

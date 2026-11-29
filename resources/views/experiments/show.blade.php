@@ -81,4 +81,6 @@
             </div>
         </aside>
     </div>
+
+    <x-jitsi-student-call :experiment-id="$experiment->id" :topic="$experiment->title" />
 @endsection

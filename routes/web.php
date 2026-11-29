@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ExperimentController as AdminExperimentController;
+use App\Http\Controllers\Admin\JitsiCallController as AdminJitsiCallController;
 use App\Http\Controllers\Admin\MaterialController as AdminMaterialController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AiTutorController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\ExperimentController;
+use App\Http\Controllers\JitsiCallController;
 use App\Http\Controllers\LaboratoryController;
 use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\MaterialController;
@@ -40,6 +42,13 @@ Route::prefix('mentor-call')->name('mentor-call.')->group(function () {
     Route::get('/rooms/{roomCode}', [MentorCallController::class, 'show'])->name('show');
     Route::post('/rooms/{roomCode}/signal', [MentorCallController::class, 'signal'])->name('signal');
     Route::post('/rooms/{roomCode}/end', [MentorCallController::class, 'end'])->name('end');
+});
+
+Route::prefix('jitsi-calls')->name('jitsi-calls.')->group(function () {
+    Route::post('/', [JitsiCallController::class, 'store'])->name('store');
+    Route::get('/{call}/status', [JitsiCallController::class, 'status'])->name('status');
+    Route::post('/{call}/cancel', [JitsiCallController::class, 'cancel'])->name('cancel');
+    Route::post('/{call}/end', [JitsiCallController::class, 'end'])->name('end');
 });
 
 Route::middleware('guest')->group(function () {
@@ -79,6 +88,16 @@ Route::middleware('auth')->group(function () {
 
             Route::resource('materials', AdminMaterialController::class)->except(['show', 'destroy']);
             Route::resource('experiments', AdminExperimentController::class)->except(['show', 'destroy']);
+
+            Route::prefix('jitsi')->name('jitsi.')->group(function () {
+                Route::get('/', [AdminJitsiCallController::class, 'index'])->name('index');
+                Route::get('/pending', [AdminJitsiCallController::class, 'pending'])->name('pending');
+                Route::post('/{call}/accept', [AdminJitsiCallController::class, 'accept'])->name('accept');
+                Route::post('/{call}/reject', [AdminJitsiCallController::class, 'reject'])->name('reject');
+                Route::post('/{call}/ignore', [AdminJitsiCallController::class, 'ignore'])->name('ignore');
+                Route::post('/{call}/end', [AdminJitsiCallController::class, 'end'])->name('end');
+                Route::get('/{call}/room', [AdminJitsiCallController::class, 'room'])->name('room');
+            });
         });
 
     Route::prefix('student')

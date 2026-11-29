@@ -22,6 +22,11 @@ class User extends Authenticatable
         'role' => 'student',
     ];
 
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Administrator;
+    }
+
     public function experimentResults(): HasMany
     {
         return $this->hasMany(ExperimentResult::class);
