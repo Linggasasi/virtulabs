@@ -14,8 +14,8 @@
 
 <section class="vl-stat-grid" aria-label="Ringkasan pembelajaran">
     <article class="vl-stat-card">
-        <span class="vl-stat-icon mint"><x-vl-logo class="size-6" /></span>
-        <div><small>LABORATORIUM</small><strong>03</strong><span>Ruang eksperimen tersedia</span></div>
+        <span class="vl-stat-icon mint"><x-vl-logo variant="orbit" class="size-6" /></span>
+        <div><small>LABORATORIUM</small><strong>{{ str_pad((string) count($labs), 2, '0', STR_PAD_LEFT) }}</strong><span>Ruang eksperimen tersedia</span></div>
     </article>
     <article class="vl-stat-card">
         <span class="vl-stat-icon sand">
@@ -49,6 +49,8 @@
                     <div class="physics-platform"></div><div class="physics-launcher"></div><div class="physics-ball"></div><div class="physics-target"></div>
                 @elseif($item['slug'] === 'chemistry')
                     <div class="chem-bottle bottle-left"><span></span></div><div class="chem-beaker"><span></span></div><div class="chem-bottle bottle-right"><span></span></div>
+                @elseif($item['slug'] === 'biology')
+                    <div class="bio-cell"><span class="bio-nucleus"></span><span class="bio-org-a"></span><span class="bio-org-b"></span></div>
                 @else
                     <div class="circuit-board"><span class="circuit-line"></span><span class="circuit-resistor r-one"></span><span class="circuit-resistor r-two"></span><span class="circuit-bulb"></span></div>
                 @endif

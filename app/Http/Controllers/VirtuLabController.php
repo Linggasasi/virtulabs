@@ -83,6 +83,30 @@ class VirtuLabController extends Controller
             'steps' => ['Pilih konfigurasi seri atau paralel.', 'Atur tegangan sumber dan nilai resistor.', 'Periksa susunan komponen pada papan rangkaian.', 'Tutup sakelar untuk mengalirkan arus.', 'Bandingkan arus, hambatan total, dan daya pada setiap konfigurasi.'],
             'safety' => 'Simulasi menggunakan rangkaian DC ideal. Hambatan kabel, suhu komponen, dan toleransi resistor tidak diperhitungkan.',
         ],
+        'biology' => [
+            'slug' => 'biology',
+            'name' => 'Mikroskop & Struktur Sel',
+            'subject' => 'Biologi',
+            'eyebrow' => 'BIOLOGY LABORATORY',
+            'short' => 'Amati struktur sel tumbuhan dan sel hewan dengan mikroskop virtual, atur perbesaran, fokus, dan pewarnaan.',
+            'duration' => '15 menit',
+            'level' => 'Dasar–Menengah',
+            'accent' => '#3f9678',
+            'objective' => 'Mengenali organel utama sel eukariotik (nukleus, membran sel, dinding sel, dan kloroplas) serta memahami peran perbesaran dan pewarnaan mikroskop.',
+            'theory' => 'Sel adalah unit terkecil penyusun makhluk hidup. Sel tumbuhan memiliki dinding sel yang kaku dan kloroplas untuk fotosintesis, sedangkan sel hewan tidak memiliki dinding sel dan berbentuk lebih fleksibel. Untuk mengamati organel yang transparan, mikroskop cahaya memadukan lensa objektif dengan teknik pewarnaan seperti metilen biru.',
+            'concepts' => [
+                ['title' => 'Sel Tumbuhan vs Hewan', 'body' => 'Sel tumbuhan memiliki dinding sel dan kloroplas, sedangkan sel hewan tidak memilikinya.'],
+                ['title' => 'Perbesaran Total', 'body' => 'Perbesaran total adalah hasil kali lensa okuler (10×) dengan lensa objektif yang dipilih.'],
+                ['title' => 'Pewarnaan (Staining)', 'body' => 'Metilen biru atau iodin meningkatkan kontras nukleus dan dinding sel agar mudah diamati.'],
+            ],
+            'formulas' => [
+                ['label' => 'Perbesaran total', 'value' => 'M_total = M_okuler × M_objektif'],
+                ['label' => 'Skala mikrometer', 'value' => '1 mm = 1.000 µm'],
+                ['label' => 'Diameter sel rata-rata', 'value' => '10 µm – 100 µm'],
+            ],
+            'steps' => ['Pilih jenis preparat (Sel Tumbuhan atau Sel Hewan).', 'Tentukan perbesaran lensa objektif.', 'Atur ketajaman fokus mikrometer.', 'Aktifkan pewarnaan bila ingin memperjelas nukleus.', 'Klik Amati Preparat dan catat organel yang terlihat.'],
+            'safety' => 'Simulasi ini menggunakan model visual edukatif untuk pengamatan struktur sel dasar.',
+        ],
     ];
 
     public function index(): View

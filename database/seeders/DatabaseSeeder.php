@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             LaboratorySeeder::class,
+            LearningContentSeeder::class,
             QuizSeeder::class,
         ]);
     }

@@ -40,7 +40,7 @@
         <section class="vl-stat-grid" aria-label="Keunggulan VirtuLabs">
             <article class="vl-stat-card vl-reveal vl-delay-1">
                 <span class="vl-stat-icon mint">
-                    <x-vl-logo class="size-6" />
+                    <x-vl-logo variant="orbit" class="size-6" />
                 </span>
                 <div>
                     <small>LABORATORIUM</small>

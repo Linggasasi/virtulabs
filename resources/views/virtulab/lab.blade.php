@@ -74,6 +74,37 @@
                     <div class="vl-material-actions"><span class="vl-material-label">TAMBAHKAN BAHAN</span><div><button type="button" class="vl-material-button" id="addVinegar"><span class="vl-material-swatch vinegar-swatch"></span><span><strong>Cuka</strong><small>Tuang ke beaker</small></span><i class="vl-icon vl-icon-plus"></i></button><button type="button" class="vl-material-button" id="addSoda"><span class="vl-material-swatch soda-swatch"></span><span><strong>Soda kue</strong><small>Tambahkan serbuk</small></span><i class="vl-icon vl-icon-plus"></i></button></div></div>
                     <button class="vl-button vl-button-primary vl-full" id="runChemistry"><i class="vl-icon vl-icon-flask"></i> Mulai reaksi</button>
                     <button class="vl-button vl-button-soft vl-full" id="resetExperiment">Bersihkan beaker</button>
+                @elseif($lab['slug'] === 'biology')
+                    <div class="vl-control-group">
+                        <label for="bioSpecimen">Preparat mikroskop</label>
+                        <select id="bioSpecimen">
+                            <option value="plant">Sel Tumbuhan (Elodea)</option>
+                            <option value="animal">Sel Hewan (Epitel Pipi)</option>
+                        </select>
+                    </div>
+                    <div class="vl-control-group">
+                        <label>Perbesaran total</label>
+                        <div class="vl-segmented" id="bioMagnification" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                            <button type="button" data-mag="40">40×</button>
+                            <button type="button" class="is-active" data-mag="100">100×</button>
+                            <button type="button" data-mag="400">400×</button>
+                        </div>
+                    </div>
+                    <div class="vl-control-group">
+                        <label for="bioFocus">Fokus mikrometer <output id="bioFocusValue">75%</output></label>
+                        <input type="range" min="0" max="100" step="1" value="75" id="bioFocus" data-param="focus">
+                        <div class="vl-range-labels"><span>Kabur</span><span>Tajam (75%)</span><span>Lewat fokus</span></div>
+                    </div>
+                    <div class="vl-control-group">
+                        <label>Pewarnaan preparat</label>
+                        <div class="vl-segmented" id="bioStaining">
+                            <button type="button" class="is-active" data-stain="natural">Alami</button>
+                            <button type="button" data-stain="stained">Metilen Biru</button>
+                        </div>
+                    </div>
+                    <div class="vl-equipment-tip"><i class="vl-icon vl-icon-hand"></i><p><strong>Interaksi alat</strong>Putar lensa objektif atau geser fokus mikrometer untuk melihat organel sel dengan tajam.</p></div>
+                    <button class="vl-button vl-button-primary vl-full" id="runBiology"><i class="vl-icon vl-icon-play"></i> Amati preparat</button>
+                    <button class="vl-button vl-button-soft vl-full" id="resetExperiment">Reset pengamatan</button>
                 @else
                     <div class="vl-control-group"><label for="circuitVoltage">Tegangan sumber <output id="voltageValue">9 V</output></label><input type="range" min="3" max="24" step="1" value="9" id="circuitVoltage" data-param="voltage"><div class="vl-range-labels"><span>3 V</span><span>24 V</span></div></div>
                     <div class="vl-control-group"><label for="resistorOne">Resistor R1 <output id="resistorOneValue">100 Ω</output></label><input type="range" min="10" max="1000" step="10" value="100" id="resistorOne" data-param="r1"></div>

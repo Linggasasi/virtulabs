@@ -15,7 +15,7 @@
     <div class="vl-app-shell">
         <aside class="vl-sidebar" id="vlSidebar">
             <a class="vl-brand" href="{{ route('virtulab.index') }}">
-                <span class="vl-brand-mark"><x-vl-logo class="size-6" /></span>
+                <span class="vl-brand-mark"><x-vl-logo variant="badge" class="size-full" /></span>
                 <span><strong>VirtuLab</strong><small>INTERACTIVE SCIENCE LAB</small></span>
             </a>
 

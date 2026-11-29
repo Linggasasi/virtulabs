@@ -242,6 +242,104 @@ initializeAiTutor();
         update();
     }
 
+    if (slug === 'biology') {
+        bindRange('bioFocus', 'bioFocusValue', (v) => `${v}%`);
+        let bioMag = 100;
+        let bioStain = 'natural';
+
+        const getBioState = () => ({
+            specimen: document.getElementById('bioSpecimen')?.value || 'plant',
+            magnification: bioMag,
+            focus: read('bioFocus'),
+            staining: bioStain,
+        });
+
+        const describeOrganelles = (s) => {
+            const sharpness = Math.abs(s.focus - 75);
+            if (sharpness > 25) return 'Bayangan kabur (atur fokus ke ~75%)';
+            if (s.specimen === 'plant') {
+                if (s.magnification === 40) return 'Dinding sel & jaringan daun';
+                if (s.magnification === 100) return 'Dinding sel, vakuola, kloroplas';
+                return s.staining === 'stained'
+                    ? 'Nukleus (biru), dinding sel, kloroplas, vakuola'
+                    : 'Dinding sel, kloroplas hijau, vakuola sentral';
+            }
+            if (s.magnification === 40) return 'Lapisan sel epitel pipi';
+            if (s.magnification === 100) return s.staining === 'stained' ? 'Membran sel, sitoplasma, nukleus jelas' : 'Membran sel & sitoplasma pucat';
+            return s.staining === 'stained'
+                ? 'Nukleus biru tua, membran sel, mitokondria'
+                : 'Membran sel, nukleus samar, sitoplasma';
+        };
+
+        const updateBiology = (showToast = false) => {
+            const s = getBioState();
+            scene?.setBiology?.(s);
+            const totalMag = s.magnification;
+            const objMag = s.magnification / 10;
+            const sharpness = Math.abs(s.focus - 75);
+            const focusNote = sharpness <= 10 ? 'Fokus tajam optimal.' : 'Geser mikrometer mendekati 75% agar tajam.';
+            setResults([
+                {
+                    label: 'JENIS PREPARAT',
+                    value: s.specimen === 'plant' ? 'Sel Tumbuhan' : 'Sel Hewan',
+                    note: s.specimen === 'plant' ? 'Memiliki dinding sel kaku & kloroplas.' : 'Membran sel fleksibel tanpa dinding sel.',
+                },
+                {
+                    label: 'PERBESARAN TOTAL',
+                    value: `${totalMag}×`,
+                    note: `Okuler 10× × Objektif ${objMag}× · ${focusNote}`,
+                },
+                {
+                    label: 'ORGANEL TERLIHAT',
+                    value: sharpness <= 25 ? (s.magnification >= 400 ? 'Detail Tinggi' : 'Struktur Dasar') : 'Kabur',
+                    note: describeOrganelles(s),
+                },
+            ], sharpness <= 10 ? 'Fokus tajam' : 'Menyesuaikan fokus');
+            if (showToast) {
+                toast(`Pengamatan ${s.specimen === 'plant' ? 'Sel Tumbuhan' : 'Sel Hewan'} pada perbesaran total ${totalMag}×.`);
+            }
+        };
+
+        document.getElementById('bioSpecimen')?.addEventListener('change', () => updateBiology(false));
+        document.getElementById('bioFocus')?.addEventListener('input', () => updateBiology(false));
+
+        document.querySelectorAll('#bioMagnification [data-mag]').forEach((button) => {
+            button.addEventListener('click', () => {
+                bioMag = Number(button.dataset.mag || 100);
+                document.querySelectorAll('#bioMagnification [data-mag]').forEach((item) => item.classList.toggle('is-active', item === button));
+                updateBiology(false);
+            });
+        });
+
+        document.querySelectorAll('#bioStaining [data-stain]').forEach((button) => {
+            button.addEventListener('click', () => {
+                bioStain = button.dataset.stain || 'natural';
+                document.querySelectorAll('#bioStaining [data-stain]').forEach((item) => item.classList.toggle('is-active', item === button));
+                updateBiology(false);
+            });
+        });
+
+        document.getElementById('runBiology')?.addEventListener('click', () => {
+            scene?.runBiology?.(getBioState());
+            updateBiology(true);
+        });
+
+        document.getElementById('resetExperiment')?.addEventListener('click', () => {
+            const spec = document.getElementById('bioSpecimen');
+            const focus = document.getElementById('bioFocus');
+            if (spec) spec.value = 'plant';
+            if (focus) { focus.value = '75'; focus.dispatchEvent(new Event('input', { bubbles: true })); }
+            bioMag = 100;
+            bioStain = 'natural';
+            document.querySelectorAll('#bioMagnification [data-mag]').forEach((item) => item.classList.toggle('is-active', item.dataset.mag === '100'));
+            document.querySelectorAll('#bioStaining [data-stain]').forEach((item) => item.classList.toggle('is-active', item.dataset.stain === 'natural'));
+            updateBiology(false);
+            toast('Pengamatan mikroskop dikembalikan ke setelan awal.');
+        });
+
+        updateBiology(false);
+    }
+
     document.querySelectorAll('[data-camera]').forEach((button) => button.addEventListener('click', () => scene?.cameraAction?.(button.dataset.camera)));
 
     const worksheetKey = `virtulab:worksheet:${slug}`;
@@ -679,6 +777,126 @@ function createLabScene(container, type, callbacks) {
             scene.add(dot);
             state.electronDots.push(dot);
         }
+    } else if (type === 'biology') {
+        const microscope = group('Mikroskop Cahaya');
+        microscope.position.set(-1.15, 1.16, 0.05);
+
+        // Base & illuminator
+        addOn(microscope, new THREE.BoxGeometry(1.45, 0.16, 1.85), darkMetal, [0, 0.08, 0]);
+        addOn(microscope, new THREE.CylinderGeometry(0.26, 0.3, 0.14, 24), brass, [0, 0.21, 0.32]);
+        const lampGlowMat = new THREE.MeshStandardMaterial({
+            color: '#fff6d8',
+            emissive: '#ffe9a8',
+            emissiveIntensity: 1.4,
+            roughness: 0.2,
+        });
+        addOn(microscope, new THREE.CylinderGeometry(0.18, 0.18, 0.04, 24), lampGlowMat, [0, 0.29, 0.32]);
+        const bioLight = new THREE.PointLight(0xeefcf6, 2.2, 4);
+        bioLight.position.set(-1.15, 1.65, 0.37);
+        scene.add(bioLight);
+
+        // Curved arm & body tube
+        addOn(microscope, new THREE.BoxGeometry(0.24, 1.55, 0.32), mat('#e7eeec', 0.28, 0.15), [0, 0.92, -0.58]);
+        addOn(microscope, new THREE.BoxGeometry(0.24, 0.22, 0.96), mat('#e7eeec', 0.28, 0.15), [0, 1.62, -0.15]);
+
+        // Eyepiece (Okuler)
+        const head = addOn(microscope, new THREE.CylinderGeometry(0.13, 0.16, 0.48, 24), darkMetal, [0, 1.88, 0.22]);
+        head.rotation.x = 0.38;
+        addOn(microscope, new THREE.CylinderGeometry(0.105, 0.105, 0.18, 24), steel, [0, 2.1, 0.31]).rotation.x = 0.38;
+
+        // Revolving nosepiece & objective lenses
+        const nosepiece = group('Lensa Objektif');
+        nosepiece.position.set(0, 1.45, 0.32);
+        addOn(nosepiece, new THREE.CylinderGeometry(0.24, 0.22, 0.1, 24), darkMetal, [0, 0, 0]);
+        addOn(nosepiece, new THREE.CylinderGeometry(0.055, 0.045, 0.28, 16), steel, [0, -0.18, 0]);
+        addOn(nosepiece, new THREE.CylinderGeometry(0.055, 0.045, 0.34, 16), brass, [0.14, -0.18, -0.06]).rotation.z = -0.35;
+        addOn(nosepiece, new THREE.CylinderGeometry(0.055, 0.045, 0.22, 16), steel, [-0.14, -0.15, -0.06]).rotation.z = 0.35;
+        microscope.add(nosepiece);
+        state.bioNosepiece = nosepiece;
+
+        // Stage & slide
+        const stage = group('Meja Preparat');
+        stage.position.set(0, 0.85, 0.26);
+        addOn(stage, new THREE.BoxGeometry(1.05, 0.08, 0.95), darkMetal, [0, 0, 0]);
+        addOn(stage, new THREE.BoxGeometry(0.68, 0.025, 0.26), glass, [0, 0.055, 0.06]);
+        state.bioSlideSample = addOn(stage, new THREE.CylinderGeometry(0.11, 0.11, 0.015, 20), mat('#6abf82', 0.25, 0), [0, 0.072, 0.06]);
+        microscope.add(stage);
+        state.bioStage = stage;
+
+        // Focus knob
+        const knob = addOn(microscope, new THREE.CylinderGeometry(0.13, 0.13, 0.36, 20), steel, [0, 0.72, -0.58]);
+        knob.rotation.z = Math.PI / 2;
+        state.bioKnob = knob;
+
+        // Illuminated Specimen Lens View (right side of workbench)
+        const lensGroup = group('Tampilan Lensa Okuler');
+        lensGroup.position.set(1.45, 2.25, 0.08);
+        addOn(lensGroup, new THREE.TorusGeometry(1.02, 0.065, 18, 48), darkMetal, [0, 0, 0]);
+        const fieldMat = new THREE.MeshBasicMaterial({ color: '#eefaf3' });
+        const fieldDisc = new THREE.Mesh(new THREE.CircleGeometry(0.99, 48), fieldMat);
+        fieldDisc.position.z = -0.01;
+        lensGroup.add(fieldDisc);
+        state.bioFieldMat = fieldMat;
+
+        const cellCluster = new THREE.Group();
+        cellCluster.position.z = 0.02;
+        lensGroup.add(cellCluster);
+        state.bioCellCluster = cellCluster;
+
+        // Plant cell meshes (rectangular wall, vacuole, nucleus, chloroplasts)
+        const plantGroup = new THREE.Group();
+        const wallMat = new THREE.MeshStandardMaterial({ color: '#2b7a4b', roughness: 0.4, transparent: true, opacity: 0.92 });
+        const cytoMat = new THREE.MeshBasicMaterial({ color: '#bfead0', transparent: true, opacity: 0.78 });
+        const vacuoleMat = new THREE.MeshBasicMaterial({ color: '#d7f3fc', transparent: true, opacity: 0.85 });
+        const plantNucleusMat = new THREE.MeshBasicMaterial({ color: '#457b65', transparent: true, opacity: 0.9 });
+
+        const wallFrame = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.86, 0.04), wallMat);
+        const cytoPlate = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.72, 0.05), cytoMat);
+        const vacuole = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.42, 0.06), vacuoleMat);
+        vacuole.position.set(-0.1, 0.02, 0.01);
+        const plantNucleus = new THREE.Mesh(new THREE.CircleGeometry(0.13, 24), plantNucleusMat);
+        plantNucleus.position.set(0.32, 0.16, 0.03);
+        plantGroup.add(wallFrame, cytoPlate, vacuole, plantNucleus);
+
+        const chloroMat = new THREE.MeshBasicMaterial({ color: '#1f8a4c', transparent: true, opacity: 0.95 });
+        [[-0.36, 0.22], [-0.38, -0.18], [0.12, -0.24], [0.34, -0.16], [-0.08, 0.27], [0.22, 0.25]].forEach(([cx, cy]) => {
+            const ch = new THREE.Mesh(new THREE.CircleGeometry(0.06, 16), chloroMat);
+            ch.scale.set(1.3, 0.8, 1);
+            ch.position.set(cx, cy, 0.03);
+            plantGroup.add(ch);
+        });
+        cellCluster.add(plantGroup);
+        state.bioPlantGroup = plantGroup;
+        state.bioPlantNucleusMat = plantNucleusMat;
+
+        // Animal cell meshes (flexible membrane, nucleus, mitochondria)
+        const animalGroup = new THREE.Group();
+        const membraneMat = new THREE.MeshBasicMaterial({ color: '#f3d6dc', transparent: true, opacity: 0.82 });
+        const membraneRingMat = new THREE.MeshBasicMaterial({ color: '#c46c7f', transparent: true, opacity: 0.9 });
+        const animalNucleusMat = new THREE.MeshBasicMaterial({ color: '#9c4c63', transparent: true, opacity: 0.85 });
+
+        const membrane = new THREE.Mesh(new THREE.CircleGeometry(0.52, 32), membraneMat);
+        membrane.scale.set(1.18, 0.92, 1);
+        const membraneRing = new THREE.Mesh(new THREE.RingGeometry(0.50, 0.54, 32), membraneRingMat);
+        membraneRing.scale.set(1.18, 0.92, 1);
+        membraneRing.position.z = 0.01;
+        const animalNucleus = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), animalNucleusMat);
+        animalNucleus.position.set(-0.04, 0.03, 0.02);
+        animalGroup.add(membrane, membraneRing, animalNucleus);
+
+        const mitoMat = new THREE.MeshBasicMaterial({ color: '#d97b54', transparent: true, opacity: 0.85 });
+        [[0.26, 0.14], [-0.28, -0.16], [0.18, -0.22], [-0.24, 0.22]].forEach(([mx, my]) => {
+            const mito = new THREE.Mesh(new THREE.CircleGeometry(0.045, 14), mitoMat);
+            mito.scale.set(1.5, 0.75, 1);
+            mito.position.set(mx, my, 0.02);
+            animalGroup.add(mito);
+        });
+        animalGroup.visible = false;
+        cellCluster.add(animalGroup);
+        state.bioAnimalGroup = animalGroup;
+        state.bioAnimalNucleusMat = animalNucleusMat;
+        state.bioMembraneMat = membraneMat;
+        state.bioMembraneRingMat = membraneRingMat;
     }
 
     const updateCamera = () => {
@@ -736,6 +954,9 @@ function createLabScene(container, type, callbacks) {
             if (name.includes('R1')) document.getElementById('resistorOne')?.focus();
             else if (name.includes('R2')) document.getElementById('resistorTwo')?.focus();
             callbacks.onToast?.(`${name} dipilih. Ubah nilai atau konfigurasi di panel kanan.`);
+        } else if (type === 'biology') {
+            document.getElementById('bioFocus')?.focus();
+            callbacks.onToast?.(`${name} dipilih. Atur perbesaran atau fokus mikrometer di panel kanan.`);
         }
     });
 
@@ -859,6 +1080,59 @@ function createLabScene(container, type, callbacks) {
             state.lampMaterial.emissiveIntensity = params.on ? 3.2 : 0.1;
             state.lampMaterial.color.set(params.on ? '#fff6cf' : '#e8e4ce');
             if (state.lampLight) state.lampLight.intensity = params.on ? 7 : 0;
+        },
+        setBiology(params) {
+            if (type !== 'biology') return;
+            const isPlant = params.specimen === 'plant';
+            const isStained = params.staining === 'stained';
+            const mag = Number(params.magnification || 100);
+            const focus = Number(params.focus ?? 75);
+
+            if (state.bioPlantGroup) state.bioPlantGroup.visible = isPlant;
+            if (state.bioAnimalGroup) state.bioAnimalGroup.visible = !isPlant;
+
+            if (state.bioStage) {
+                state.bioStage.position.y = 0.78 + (focus / 100) * 0.16;
+            }
+            if (state.bioKnob) {
+                state.bioKnob.rotation.x = (focus / 100) * Math.PI * 1.5;
+            }
+            if (state.bioNosepiece) {
+                state.bioNosepiece.rotation.y = mag === 40 ? -0.45 : mag === 400 ? 0.45 : 0;
+            }
+            if (state.bioCellCluster) {
+                const zoomScale = mag === 40 ? 0.56 : mag === 400 ? 1.24 : 0.88;
+                const blurOffset = Math.abs(focus - 75) / 100;
+                const s = zoomScale * (1 + blurOffset * 0.18);
+                state.bioCellCluster.scale.set(s, s, 1);
+            }
+            if (state.bioFieldMat) {
+                state.bioFieldMat.color.set(isStained ? '#e2eefc' : '#eefaf3');
+            }
+            if (state.bioSlideSample) {
+                state.bioSlideSample.material.color.set(isStained ? '#3d7cd4' : isPlant ? '#6abf82' : '#e0a4b0');
+            }
+            const sharpnessOpacity = Math.max(0.28, 1 - Math.abs(focus - 75) / 85);
+            if (state.bioPlantNucleusMat) {
+                state.bioPlantNucleusMat.color.set(isStained ? '#1d4ed8' : '#457b65');
+                state.bioPlantNucleusMat.opacity = sharpnessOpacity;
+            }
+            if (state.bioAnimalNucleusMat) {
+                state.bioAnimalNucleusMat.color.set(isStained ? '#1e40af' : '#9c4c63');
+                state.bioAnimalNucleusMat.opacity = sharpnessOpacity;
+            }
+            if (state.bioMembraneMat) {
+                state.bioMembraneMat.color.set(isStained ? '#c7d9f8' : '#f3d6dc');
+                state.bioMembraneMat.opacity = sharpnessOpacity * 0.85;
+            }
+            if (state.bioMembraneRingMat) {
+                state.bioMembraneRingMat.color.set(isStained ? '#3b82f6' : '#c46c7f');
+                state.bioMembraneRingMat.opacity = sharpnessOpacity;
+            }
+        },
+        runBiology(params) {
+            if (type !== 'biology') return;
+            this.setBiology(params);
         },
     };
 }

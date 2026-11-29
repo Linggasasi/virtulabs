@@ -15,7 +15,7 @@
     <div class="vl-app-shell">
         <aside class="vl-sidebar" id="vlSidebar">
             <a class="vl-brand" href="{{ route('home') }}">
-                <span class="vl-brand-mark"><x-vl-logo class="size-6" /></span>
+                <span class="vl-brand-mark"><x-vl-logo variant="badge" class="size-full" /></span>
                 <span><strong>VirtuLabs</strong><small>INTERACTIVE SCIENCE LAB</small></span>
             </a>
 
@@ -77,6 +77,11 @@
                     data-nav-fx="electrical"
                     class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'electrical' ? 'is-active' : '' }}">
                     <x-vl-subject-icon subject="electrical" class="size-[18px] shrink-0" /><span>Rangkaian Listrik</span>
+                </a>
+                <a href="{{ route('virtulab.lab', 'biology') }}"
+                    data-nav-fx="biology"
+                    class="vl-nav-link {{ request()->routeIs('virtulab.lab') && request()->route('slug') === 'biology' ? 'is-active' : '' }}">
+                    <x-vl-subject-icon subject="biology" class="size-[18px] shrink-0" /><span>Mikroskop &amp; Sel</span>
                 </a>
                 <a href="{{ route('quizzes.index') }}"
                     data-nav-fx="default"

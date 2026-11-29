@@ -138,13 +138,21 @@
                 <div class="vl-formula-row"><small>Evaluasi kuis</small><strong>{{ number_format($laboratory->quizzes_count) }} kuis</strong></div>
             </div>
 
+            @php
+                $simSlug = match ($laboratory->slug) {
+                    'fisika' => 'physics',
+                    'kimia' => 'chemistry',
+                    'biologi' => 'biology',
+                    default => null,
+                };
+            @endphp
             <div class="vl-info-card">
                 <i class="vl-icon vl-icon-lightbulb"></i>
                 <div>
                     <strong>Eksplorasi 3D Interaktif</strong>
-                    <p>Ingin langsung mencoba simulasi 3D interaktif? Buka katalog ruang praktik 3D kami.</p>
-                    <a href="{{ route('virtulab.index') }}" class="vl-button vl-button-outline vl-full">
-                        Buka katalog 3D <i class="vl-icon vl-icon-arrow-right"></i>
+                    <p>Ingin langsung belajar teori &amp; mencoba simulasi praktikum 3D interaktif untuk {{ $laboratory->name }}?</p>
+                    <a href="{{ $simSlug ? route('virtulab.lab', $simSlug) : route('virtulab.index') }}" class="vl-button vl-button-primary vl-full">
+                        {{ $simSlug ? 'Mulai Teori & Praktik 3D' : 'Buka katalog 3D' }} <i class="vl-icon vl-icon-arrow-right"></i>
                     </a>
                 </div>
             </div>

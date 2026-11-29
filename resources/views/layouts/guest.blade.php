@@ -17,7 +17,7 @@
         <nav class="mx-auto flex h-[76px] max-w-[1360px] items-center justify-between px-5 sm:px-9" aria-label="Navigasi utama">
             <a href="{{ route('home') }}" class="flex items-center gap-3 text-[#132a2e]" aria-label="VirtuLabs, beranda">
                 <span class="vl-brand-mark">
-                    <x-vl-logo class="size-6" />
+                    <x-vl-logo variant="badge" class="size-full" />
                 </span>
                 <span class="leading-tight">
                     <span class="block font-['Newsreader'] text-xl font-semibold tracking-tight text-[#132a2e]">VirtuLabs</span>
@@ -28,9 +28,6 @@
 
             <div class="hidden items-center gap-2.5 md:flex">
                 <span class="vl-online mr-1"><span></span> LAB ONLINE</span>
-                <button type="button" data-open-ai-tutor class="vl-button vl-button-soft !py-2.5 !px-3.5">
-                    <i class="vl-icon vl-icon-lightbulb"></i> Asisten AI
-                </button>
                 @auth
                     <a href="{{ route('dashboard') }}" class="vl-button vl-button-primary">Dashboard</a>
                 @else
@@ -70,7 +67,6 @@
         </div>
     </footer>
 
-    <x-ai-tutor-widget />
     <div class="vl-toast" id="vlToast" role="status" aria-live="polite"></div>
 </body>
 </html>

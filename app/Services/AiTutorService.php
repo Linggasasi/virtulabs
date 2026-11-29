@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -66,7 +68,7 @@ class AiTutorService
                 'parts' => [['text' => $message]],
             ];
 
-            $response = Http::timeout(20)->post(
+            $response = $this->httpClient(20)->post(
                 "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}",
                 [
                     'systemInstruction' => [
@@ -81,13 +83,20 @@ class AiTutorService
             );
 
             if (! $response->successful()) {
+                Log::warning('Gemini API returned non-success status', [
+                    'status' => $response->status(),
+                    'body' => Str::limit($response->body(), 300),
+                ]);
+
                 return null;
             }
 
             $text = $response->json('candidates.0.content.parts.0.text');
 
             return is_string($text) && trim($text) !== '' ? trim($text) : null;
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            Log::warning('Gemini API request failed', ['error' => $e->getMessage()]);
+
             return null;
         }
     }
@@ -116,8 +125,8 @@ class AiTutorService
             }
             $messages[] = ['role' => 'user', 'content' => $message];
 
-            $response = Http::withToken($apiKey)
-                ->timeout(20)
+            $response = $this->httpClient(20)
+                ->withToken($apiKey)
                 ->post('https://api.openai.com/v1/chat/completions', [
                     'model' => $model,
                     'messages' => $messages,
@@ -170,6 +179,13 @@ class AiTutorService
         }
 
         // 2. Scientist & general science Q&A based on the USER'S question ($lower)
+        $isWhoQuestion = Str::startsWith($lower, ['siapa ', 'kapan ', 'di mana ']);
+
+        if (Str::contains($lower, ['penemu gravitasi', 'menemukan gravitasi'])) {
+            return "**Sir Isaac Newton** adalah ilmuwan yang merumuskan hukum gravitasi universal pada abad ke-17, yang menjelaskan bagaimana gaya tarik gravitasi bekerja pada benda di bumi maupun pergerakan planet.\n\n"
+                .'Sebelumnya, **Galileo Galilei** juga telah meneliti percepatan benda jatuh bebas.';
+        }
+
         if (Str::contains($lower, ['fisikawan', 'ilmuwan fisika', 'penemu fisika', 'tokoh fisika'])) {
             return "**Beberapa Fisikawan Terkenal & Kontribusinya:**\n"
                 ."- **Isaac Newton**: Hukum gerak, gravitasi universal, dan kalkulus.\n"
@@ -196,28 +212,28 @@ class AiTutorService
                 .'- **Charles Darwin**: Teori evolusi melalui seleksi alam.';
         }
 
-        if (Str::contains($lower, ['parabola', 'proyektil', 'elevasi', 'gravitasi'])) {
+        if (! $isWhoQuestion && Str::contains($lower, ['parabola', 'proyektil', 'elevasi', 'gravitasi'])) {
             return "**Penjelasan Gerak Parabola:**\n"
                 ."- Gerak parabola adalah gabungan gerak lurus beraturan (horizontal, sumbu-x) dan gerak lurus berubah beraturan (vertikal, sumbu-y karena gravitasi).\n"
                 ."- **Sudut elevasi 45°** menghasilkan jarak tempuh horizontal maksimum pada ketinggian awal dan akhir yang sama.\n"
                 .'- Semakin besar **kecepatan awal (v₀)**, jarak dan tinggi maksimum bertambah secara kuadrat.';
         }
 
-        if (Str::contains($lower, ['asam', 'basa', 'cuka', 'soda', 'co2'])) {
+        if (! $isWhoQuestion && Str::contains($lower, ['asam', 'basa', 'cuka', 'soda', 'co2'])) {
             return "**Penjelasan Reaksi Asam–Basa (Cuka + Soda Kue):**\n"
                 ."- **Cuka** mengandung asam asetat (CH₃COOH) dan **soda kue** mengandung natrium bikarbonat (NaHCO₃).\n"
                 ."- Saat bereaksi, terbentuk natrium asetat, air (H₂O), dan **gas karbon dioksida (CO₂)** yang tampak sebagai gelembung.\n"
                 .'- Jumlah gas dibatasi oleh **pereaksi pembatas** (zat yang lebih dulu habis).';
         }
 
-        if (Str::contains($lower, ['listrik', 'ohm', 'resistor', 'seri', 'paralel', 'arus', 'tegangan'])) {
+        if (! $isWhoQuestion && Str::contains($lower, ['listrik', 'ohm', 'resistor', 'seri', 'paralel', 'arus', 'tegangan'])) {
             return "**Penjelasan Rangkaian Listrik & Hukum Ohm:**\n"
                 ."- **Hukum Ohm**: `I = V / R` (arus sebanding dengan tegangan, berbanding terbalik dengan hambatan).\n"
                 ."- **Seri**: `R_total = R1 + R2` (arus sama, hambatan membesar).\n"
                 .'- **Paralel**: `1/R_total = 1/R1 + 1/R2` (hambatan total mengecil sehingga arus lebih besar dan lampu lebih terang).';
         }
 
-        if (Str::contains($lower, ['sel', 'organel', 'nukleus', 'mitokondria', 'kloroplas', 'fotosintesis'])) {
+        if (! $isWhoQuestion && Str::contains($lower, ['sel', 'organel', 'nukleus', 'mitokondria', 'kloroplas', 'fotosintesis'])) {
             return "**Penjelasan Biologi Sel:**\n"
                 ."- **Sel** adalah unit terkecil penyusun makhluk hidup.\n"
                 ."- **Nukleus** mengatur aktivitas sel & menyimpan DNA, **mitokondria** menghasilkan energi (ATP), dan **membran sel** mengatur keluar-masuk zat.\n"
@@ -242,7 +258,7 @@ class AiTutorService
                 $cleanQuery = $query;
             }
 
-            $search = Http::timeout(5)
+            $search = $this->httpClient(5)
                 ->withHeaders(['User-Agent' => 'VirtuLabs/1.0 (Educational Science App)'])
                 ->get('https://id.wikipedia.org/w/api.php', [
                     'action' => 'query',
@@ -262,7 +278,7 @@ class AiTutorService
             }
 
             $encodedTitle = rawurlencode(str_replace(' ', '_', $title));
-            $summary = Http::timeout(5)
+            $summary = $this->httpClient(5)
                 ->withHeaders(['User-Agent' => 'VirtuLabs/1.0 (Educational Science App)'])
                 ->get("https://id.wikipedia.org/api/rest_v1/page/summary/{$encodedTitle}");
 
@@ -380,5 +396,17 @@ class AiTutorService
         }
 
         return "Pada praktik **{$contextTitle}**, ubah satu variabel terlebih dahulu sambil menjaga variabel lain tetap konstan, lalu catat perubahannya di lembar kerja.";
+    }
+
+    private function httpClient(int $timeoutSeconds): PendingRequest
+    {
+        $caPath = storage_path('app/private/cacert.pem');
+        $client = Http::timeout($timeoutSeconds);
+
+        if (is_file($caPath)) {
+            $client = $client->withOptions(['verify' => $caPath]);
+        }
+
+        return $client;
     }
 }

@@ -1,9 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-    <rect width="32" height="32" rx="9" fill="#18434A"/>
-    <ellipse cx="16" cy="17.5" rx="10.5" ry="4.2" transform="rotate(-24 16 17.5)" stroke="#BCE4D6" stroke-width="1.3" stroke-opacity="0.45"/>
-    <path d="M12.5 6H19.5M13.5 6V11.3L7.8 21.5C7 23 8.1 24.8 9.8 24.8H22.2C23.9 24.8 25 23 24.2 21.5L18.5 11.3V6" stroke="#BCE4D6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M10 19.4C12 18.5 14 20.3 16 19.4C18 18.5 20 20.3 22 19.4L23 21.3C23.4 22.1 22.8 23 21.9 23H10.1C9.2 23 8.6 22.1 9 21.3L10 19.4Z" fill="#BCE4D6" fill-opacity="0.35"/>
-    <circle cx="14.2" cy="16.4" r="1.1" fill="#BCE4D6"/>
-    <circle cx="18" cy="14.4" r="0.9" fill="#BCE4D6"/>
-    <circle cx="25.2" cy="13.2" r="1.3" fill="#BCE4D6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+    <defs>
+        <clipPath id="fav-flask">
+            <path d="M25.5 18.5V29L13.2 51.2C11.8 53.7 13.6 56.8 16.5 56.8H47.5C50.4 56.8 52.2 53.7 50.8 51.2L38.5 29V18.5H25.5Z"/>
+        </clipPath>
+    </defs>
+    <circle cx="32" cy="32" r="30.5" fill="#FFFFFF" stroke="#133856" stroke-width="3"/>
+    <g clip-path="url(#fav-flask)">
+        <rect x="10" y="37.5" width="44" height="22" fill="#278B89"/>
+        <path d="M23 57.5C23 50.5 41 48 41 40.5C41 35.5 26 33.5 26 29.5" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M41 57.5C41 50.5 23 48 23 40.5C23 35.5 38 33.5 38 29.5" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M25.5 53.5H38.5M26 46.5H38M26.5 39.5H37.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M23 57.5C23 50.5 41 48 41 40.5C41 35.5 26 33.5 26 29.5" stroke="#133856" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M41 57.5C41 50.5 23 48 23 40.5C23 35.5 38 33.5 38 29.5" stroke="#133856" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+    <path d="M25.5 18.5V29L13.2 51.2C11.8 53.7 13.6 56.8 16.5 56.8H47.5C50.4 56.8 52.2 53.7 50.8 51.2L38.5 29V18.5" stroke="#133856" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="22.5" y="13.5" width="19" height="5" rx="2.5" fill="#FFFFFF" stroke="#133856" stroke-width="2.6"/>
+    <circle cx="33.5" cy="24.5" r="2" fill="#278B89"/>
+    <circle cx="34" cy="7.5" r="2.4" fill="#278B89"/>
+    <circle cx="29" cy="10.2" r="1.4" fill="#278B89"/>
 </svg>
