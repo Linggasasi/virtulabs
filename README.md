@@ -1,66 +1,36 @@
-# VirtuLabs
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-Virtual Laboratory adalah aplikasi Laravel untuk mendukung pembelajaran Fisika, Kimia, dan Biologi melalui katalog laboratorium kelas virtual.
+## Getting Started
 
-## Teknologi
-
-- Laravel 13 dan PHP 8.3+
-- Blade, Tailwind CSS 4, dan JavaScript
-- PostgreSQL
-
-## Menyiapkan aplikasi
-
-1. Pasang dependency PHP dan JavaScript:
-
-   ```bash
-   composer install
-   npm install
-   ```
-
-2. Buat konfigurasi lokal dan application key:
-
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-
-3. Isi konfigurasi PostgreSQL di `.env`. Buat database `virtulabs` dan role aplikasi non-superuser `virtulabs_app` dengan `LOGIN`, hak `CONNECT` pada database, serta hak `USAGE` dan `CREATE` pada schema `public`. Isi password role hanya di `.env`; jangan commit file tersebut.
-
-4. Buat schema dan katalog laboratorium resmi:
-
-   ```bash
-   php artisan migrate --seed
-   ```
-
-   Seeder hanya menambahkan tiga kategori Fisika, Kimia, dan Biologi jika belum ada. Seeder tidak membuat akun atau aktivitas pembelajaran contoh. Hindari `migrate:fresh` pada database yang berisi data.
-
-5. Build asset dan jalankan aplikasi:
-
-   ```bash
-   npm run build
-   php artisan serve
-   ```
-
-   Untuk pengembangan frontend, jalankan `npm run dev` di terminal terpisah.
-
-## Akun dan role
-
-Registrasi publik membuat akun siswa. Untuk memberi role administrator kepada akun yang sudah terdaftar, jalankan:
+First, run the development server:
 
 ```bash
-php artisan users:assign-role nama@contoh.com admin
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 ```
 
-Role yang didukung adalah `admin` dan `student`. Perintah ini tidak membuat akun atau mengubah password. Administrator terakhir tidak dapat diturunkan rolenya. Login menggunakan halaman `/login`; dashboard dialihkan sesuai role.
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## Dashboard dan konten pembelajaran
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-Administrator dapat mengelola akun di `/admin/users`, menambah dan memperbarui materi di `/admin/materials`, serta mengelola panduan eksperimen di `/admin/experiments`. Penghapusan konten tidak disediakan agar riwayat pembelajaran yang sudah tercatat tidak hilang. Siswa melihat progres pada dashboard dan dapat membuka materi serta panduan melalui halaman laboratorium.
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Pengujian
+## Learn More
 
-```bash
-php artisan test
-```
+To learn more about Next.js, take a look at the following resources:
 
-Test suite menggunakan database SQLite in-memory agar tidak mengubah data PostgreSQL lokal.
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
