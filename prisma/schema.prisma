@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  admin
+  student
+}
+
+model User {
+  id              Int       @id @default(autoincrement())
+  name            String
+  email           String    @unique
+  role            UserRole  @default(student)
+  emailVerifiedAt DateTime? @map("email_verified_at")
+  password        String
+  rememberToken   String?   @map("remember_token")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  experimentResults ExperimentResult[]
+  quizResults       QuizResult[]
+
+  @@index([role])
+  @@map("users")
+}
+
+model Laboratory {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String   @unique
+  description String?  @db.Text
+  image       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  materials   Material[]
+  experiments Experiment[]
+  quizzes     Quiz[]
+
+  @@map("laboratories")
+}
+
+model Material {
+  id           Int      @id @default(autoincrement())
+  laboratoryId Int      @map("laboratory_id")
+  title        String
+  description  String?  @db.Text
+  content      String   @db.Text
+  image        String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  laboratory  Laboratory   @relation(fields: [laboratoryId], references: [id], onDelete: Cascade)
+  experiments Experiment[]
+
+  @@index([laboratoryId, title])
+  @@map("materials")
+}
+
+model Experiment {
+  id             Int      @id @default(autoincrement())
+  laboratoryId   Int      @map("laboratory_id")
+  materialId     Int?     @map("material_id")
+  title          String
+  description    String?  @db.Text
+  objectives     String?  @db.Text
+  instructions   String?  @db.Text
+  simulationType String?  @map("simulation_type")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  laboratory Laboratory         @relation(fields: [laboratoryId], references: [id], onDelete: Cascade)
+  material   Material?          @relation(fields: [materialId], references: [id], onDelete: SetNull)
+  results    ExperimentResult[]
+
+  @@index([laboratoryId, materialId])
+  @@map("experiments")
+}
+
+model ExperimentResult {
+  id           Int       @id @default(autoincrement())
+  userId       Int       @map("user_id")
+  experimentId Int       @map("experiment_id")
+  observation  String?   @db.Text
+  conclusion   String?   @db.Text
+  score        Decimal?  @db.Decimal(5, 2)
+  status       String    @default("in_progress")
+  completedAt  DateTime? @map("completed_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  experiment Experiment @relation(fields: [experimentId], references: [id], onDelete: Cascade)
+
+  @@index([userId, experimentId])
+  @@map("experiment_results")
+}
+
+model Quiz {
+  id           Int      @id @default(autoincrement())
+  laboratoryId Int      @map("laboratory_id")
+  title        String
+  description  String?  @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  laboratory Laboratory   @relation(fields: [laboratoryId], references: [id], onDelete: Cascade)
+  questions  Question[]
+  results    QuizResult[]
+
+  @@index([laboratoryId, title])
+  @@map("quizzes")
+}
+
+model Question {
+  id            Int      @id @default(autoincrement())
+  quizId        Int      @map("quiz_id")
+  question      String   @db.Text
+  optionA       String   @map("option_a") @db.Text
+  optionB       String   @map("option_b") @db.Text
+  optionC       String   @map("option_c") @db.Text
+  optionD       String   @map("option_d") @db.Text
+  correctAnswer String   @map("correct_answer") @db.VarChar(1)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId, id])
+  @@map("questions")
+}
+
+model QuizResult {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  quizId    Int      @map("quiz_id")
+  score     Decimal  @db.Decimal(5, 2)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([userId, quizId])
+  @@map("quiz_results")
+}
